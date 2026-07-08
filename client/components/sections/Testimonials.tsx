@@ -121,12 +121,7 @@ function BubbleCard({ b }: { b: Bubble }) {
 
 export default function Testimonials() {
   return (
-    <section className="relative overflow-hidden px-6 py-28">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute left-1/4 top-1/3 size-[30rem] rounded-full bg-sky/15 blur-3xl animate-blob" />
-        <div className="absolute right-[10%] bottom-0 size-[24rem] rounded-full bg-rose/20 blur-3xl animate-blob" style={{ animationDelay: "-7s" }} />
-      </div>
-
+    <section className="relative overflow-hidden bg-surface-blush px-6 py-28">
       <SectionHeading
         title={<>People <span className="grad-text">talk.</span></>}
         sub="Hover a bubble — they react."

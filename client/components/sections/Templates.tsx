@@ -154,12 +154,7 @@ const templates: Template[] = [
 
 export default function Templates() {
   return (
-    <section id="templates" className="relative overflow-hidden px-6 py-28">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute right-[-10%] top-0 size-[28rem] rounded-full bg-lilac/20 blur-3xl animate-blob" />
-        <div className="absolute bottom-[-10%] left-[-8%] size-[26rem] rounded-full bg-sun/25 blur-3xl animate-blob" style={{ animationDelay: "-9s" }} />
-      </div>
-
+    <section id="templates" className="relative overflow-hidden bg-surface-sky px-6 py-28">
       <SectionHeading
         title={<>Pick a personality.<br />Make it <span className="grad-text">yours.</span></>}
         sub="Eight starting points, each with its own attitude. Every pixel is editable."

@@ -6,13 +6,6 @@ export default function FinalCta() {
     <section id="cta" className="px-6 pb-28 pt-10">
       <Reveal variant="scale">
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[3rem] bg-ink px-6 py-24 text-center text-cream shadow-pop sm:py-32">
-          {/* animated gradient blobs */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute -left-20 -top-24 size-96 rounded-full bg-coral/50 blur-3xl animate-blob" />
-            <div className="absolute -bottom-32 left-1/3 size-[28rem] rounded-full bg-lilac/40 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
-            <div className="absolute -right-24 top-0 size-96 rounded-full bg-sky/40 blur-3xl animate-blob" style={{ animationDelay: "-12s" }} />
-          </div>
-
           {/* floating shapes */}
           <span aria-hidden className="absolute left-[8%] top-[18%] text-4xl animate-float">✳</span>
           <span aria-hidden className="absolute right-[10%] top-[24%] text-3xl animate-float-rot" style={{ animationDelay: "1s" }}>🌀</span>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans, Inter_Tight } from "next/font/google";
+import { Syne, DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -8,6 +8,16 @@ const thiket = localFont({
   src: [
     { path: "../public/font/thiket-typeface/Thiket-Regular.woff", weight: "400", style: "normal" },
     { path: "../public/font/thiket-typeface/Thiket-Italic.woff", weight: "400", style: "italic" },
+  ],
+});
+
+const clash = localFont({
+  variable: "--font-clash",
+  src: [
+    { path: "../public/font/clash-display-font/ClashDisplay-Regular.otf", weight: "400", style: "normal" },
+    { path: "../public/font/clash-display-font/ClashDisplay-Medium.otf", weight: "500", style: "normal" },
+    { path: "../public/font/clash-display-font/ClashDisplay-Semibold.otf", weight: "600", style: "normal" },
+    { path: "../public/font/clash-display-font/ClashDisplay-Bold.otf", weight: "700", style: "normal" },
   ],
 });
 
@@ -22,12 +32,6 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
 });
 
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
-  subsets: ["latin"],
-  weight: ["600"],
-});
-
 export const metadata: Metadata = {
   title: "Find-Me — Your corner of the internet",
   description:
@@ -40,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${dmSans.variable} ${thiket.variable} ${interTight.variable} h-full antialiased`}>
+    <html lang="en" className={`${syne.variable} ${dmSans.variable} ${thiket.variable} ${clash.variable} h-full antialiased`}>
       <body className="noise min-h-full flex flex-col">{children}</body>
     </html>
   );

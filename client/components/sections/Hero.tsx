@@ -170,18 +170,14 @@ export default function Hero() {
       id="top"
       ref={ref}
       onPointerMove={onMove}
-      className="relative flex min-h-svh flex-col overflow-hidden pt-36 pb-10"
+      className="relative flex min-h-svh flex-col overflow-hidden bg-hero pt-36 pb-10"
     >
-      {/* ambient gradient blobs */}
+      {/* subtle single-hue highlight that follows the cursor (not a full gradient bg) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 top-10 size-[34rem] rounded-full bg-rose/35 blur-3xl animate-blob" />
-        <div className="absolute -right-40 top-1/4 size-[38rem] rounded-full bg-sky/30 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
-        <div className="absolute bottom-0 left-1/3 size-[30rem] rounded-full bg-sun/35 blur-3xl animate-blob" style={{ animationDelay: "-12s" }} />
-        {/* mouse glow */}
         <div
-          className="absolute left-1/2 top-1/2 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lilac/25 blur-3xl"
+          className="absolute left-1/2 top-1/2 size-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
           style={{
-            transform: "translate(calc(-50% + var(--px, 0) * 120px), calc(-50% + var(--py, 0) * 120px))",
+            transform: "translate(calc(-50% + var(--px, 0) * 90px), calc(-50% + var(--py, 0) * 90px))",
             transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         />

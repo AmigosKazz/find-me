@@ -4,7 +4,7 @@
   --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
   --font-hero: var(--font-thiket), var(--font-syne), ui-sans-serif, system-ui, sans-serif;
-  --font-title: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-clash), ui-sans-serif, system-ui, sans-serif;
 
   --color-cream: #fbf7f0;
   --color-cream-2: #f4ecdf;
@@ -16,6 +16,12 @@
   --color-sky: #5aa7ff;
   --color-lilac: #a78bfa;
   --color-rose: #ff8ed2;
+
+  /* solid, considered section surfaces (adapted from Linktree-style color blocks) */
+  --color-hero: #ffd76b;
+  --color-surface-sky: #d4e6ff;
+  --color-surface-blush: #ffdcec;
+  --color-surface-mint: #cdf1e0;
 
   --shadow-soft: 0 24px 48px -24px rgb(35 32 58 / 0.18);
   --shadow-pop: 0 32px 64px -20px rgb(35 32 58 / 0.28);
@@ -77,10 +83,7 @@
 }
 
 @utility grad-text {
-  background: linear-gradient(100deg, var(--color-coral), var(--color-rose) 45%, var(--color-lilac) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-coral);
 }
 
 @layer base {
