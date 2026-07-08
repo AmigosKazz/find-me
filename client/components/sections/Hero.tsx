@@ -194,11 +194,6 @@ export default function Hero() {
 
       {/* center */}
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-6 text-center">
-        <Reveal variant="scale">
-          <p className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-sm font-semibold shadow-card">
-            <span className="animate-wave" aria-hidden>👋</span> Hey, this is your new homepage
-          </p>
-        </Reveal>
         <Reveal delay={100}>
           <h1 className="mt-7 font-hero text-[clamp(3rem,9vw,7.5rem)] font-normal leading-[0.98] tracking-tight text-balance [font-synthesis:none]">
             Every side of <Mark>you</Mark>.
