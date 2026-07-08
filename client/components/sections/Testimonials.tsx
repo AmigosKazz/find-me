@@ -34,7 +34,7 @@ const bubbles: Bubble[] = [
     name: "Jules K.",
     role: "Photography coach",
     reaction: "💸",
-    color: "bg-sun/70",
+    color: "bg-sun",
     initials: "JK",
     avatarBg: "bg-ink text-cream",
     pos: "right-[4%] top-[0%] max-w-72",
@@ -46,7 +46,7 @@ const bubbles: Bubble[] = [
     name: "Nia S.",
     role: "Producer",
     reaction: "🔥",
-    color: "bg-sky/25",
+    color: "bg-surface-sky",
     initials: "NS",
     avatarBg: "bg-sky text-white",
     pos: "left-[14%] top-[44%] max-w-64",
@@ -70,7 +70,7 @@ const bubbles: Bubble[] = [
     name: "Priya M.",
     role: "Product designer",
     reaction: "🏆",
-    color: "bg-mint/25",
+    color: "bg-surface-mint",
     initials: "PM",
     avatarBg: "bg-mint text-ink",
     pos: "left-[4%] bottom-[2%] max-w-72",
@@ -82,7 +82,7 @@ const bubbles: Bubble[] = [
     name: "Dre W.",
     role: "Photographer",
     reaction: "🛒",
-    color: "bg-rose/25",
+    color: "bg-surface-blush",
     initials: "DW",
     avatarBg: "bg-rose text-white",
     pos: "right-[6%] bottom-[4%] max-w-64",
@@ -122,9 +122,10 @@ function BubbleCard({ b }: { b: Bubble }) {
 
 export default function Testimonials() {
   return (
-    <section className="relative overflow-hidden bg-surface-blush px-6 py-28">
+    <section className="relative overflow-hidden bg-royal px-6 py-28">
       <SectionHeading
-        title={<>People <Mark>talk</Mark>.</>}
+        tone="dark"
+        title={<>People <Mark bg="bg-sun shadow-sun/50" text="text-ink">talk</Mark>.</>}
         sub="Hover a bubble — they react."
       />
 
