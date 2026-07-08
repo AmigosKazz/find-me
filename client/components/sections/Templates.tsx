@@ -115,7 +115,7 @@ const templates: Template[] = [
   {
     name: "Coach",
     vibe: "warm & human",
-    shell: "bg-sun/80",
+    shell: "bg-sun",
     rotate: 2,
     body: (
       <div className="space-y-3">
@@ -155,9 +155,10 @@ const templates: Template[] = [
 
 export default function Templates() {
   return (
-    <section id="templates" className="relative overflow-hidden bg-surface-sky px-6 py-28">
+    <section id="templates" className="relative overflow-hidden bg-wine px-6 py-28">
       <SectionHeading
-        title={<>Pick a personality.<br />Make it <Mark>yours</Mark>.</>}
+        tone="dark"
+        title={<>Pick a personality.<br />Make it <Mark bg="bg-sun shadow-sun/50" text="text-ink">yours</Mark>.</>}
         sub="Eight starting points, each with its own attitude. Every pixel is editable."
       />
 
@@ -182,8 +183,8 @@ export default function Templates() {
               </span>
             </article>
             <div className="mt-3 flex items-baseline justify-between px-1">
-              <p className="font-display text-base font-bold">{t.name}</p>
-              <p className="text-xs font-semibold text-ink-soft">{t.vibe}</p>
+              <p className="font-display text-base font-bold text-white">{t.name}</p>
+              <p className="text-xs font-semibold text-white/60">{t.vibe}</p>
             </div>
           </Reveal>
         ))}
