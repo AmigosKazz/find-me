@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
+import Mark from "@/components/ui/Mark";
 
 const faqs = [
   {
@@ -37,7 +38,7 @@ export default function Faq() {
   return (
     <section id="faq" className="px-6 py-28">
       <SectionHeading
-        title={<>Curious? <span className="grad-text">Good.</span></>}
+        title={<>Curious? <Mark>Good</Mark>.</>}
       />
 
       <div className="mx-auto mt-14 max-w-2xl space-y-3">

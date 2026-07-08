@@ -14,7 +14,7 @@ export default function SectionHeading({
   return (
     <div className={`flex flex-col gap-5 ${alignCls}`}>
       <Reveal delay={80}>
-        <h2 className="font-title text-4xl font-medium leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
+        <h2 className="font-title text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
           {title}
         </h2>
       </Reveal>

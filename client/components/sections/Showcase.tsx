@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Mark from "@/components/ui/Mark";
 import { gifs, photos } from "@/lib/assets";
 
 type Step = {
@@ -194,7 +195,7 @@ export default function Showcase() {
   return (
     <section id="showcase" className="relative px-6 py-28">
       <SectionHeading
-        title={<>This is what a <span className="grad-text">Find-Me</span> feels like</>}
+        title={<>This is what a <Mark>Find-Me</Mark> feels like</>}
         sub="No feature list. Just scroll — the page explains itself."
       />
 
@@ -268,7 +269,7 @@ export default function Showcase() {
                 <span className={`grid size-14 place-items-center rounded-2xl text-2xl shadow-card ${s.accent}`}>
                   {s.icon}
                 </span>
-                <h3 className="mt-5 font-title text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{s.title}</h3>
+                <h3 className="mt-5 font-title text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{s.title}</h3>
                 <p className="mt-3 max-w-md text-lg text-ink-soft">{s.blurb}</p>
               </div>
             </div>

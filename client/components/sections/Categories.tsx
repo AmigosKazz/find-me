@@ -1,5 +1,6 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
+import Mark from "@/components/ui/Mark";
 
 const cats = [
   { name: "Designers", emoji: "🎨", count: "18k pages", bg: "bg-lilac/25", blob: "bg-lilac/50", tall: true },
@@ -20,7 +21,7 @@ export default function Categories() {
   return (
     <section id="creators" className="px-6 py-28">
       <SectionHeading
-        title={<>Made for every kind<br />of <span className="grad-text">maker.</span></>}
+        title={<>Made for every kind<br />of <Mark>maker</Mark>.</>}
         sub="Whatever you create, there's a corner of Find-Me shaped like you."
       />
 

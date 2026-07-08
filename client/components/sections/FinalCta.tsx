@@ -14,7 +14,7 @@ export default function FinalCta() {
 
           <div className="relative">
             <Reveal delay={100}>
-              <h2 className="mx-auto max-w-3xl font-title text-[clamp(2.5rem,7vw,5.5rem)] font-medium leading-[0.98] tracking-tight text-balance">
+              <h2 className="mx-auto max-w-3xl font-title text-[clamp(2.5rem,7vw,5.5rem)] font-bold leading-[0.98] tracking-tight text-balance">
                 The internet deserves the real you.
               </h2>
             </Reveal>

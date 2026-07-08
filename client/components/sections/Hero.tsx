@@ -4,6 +4,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import Magnetic from "@/components/ui/Magnetic";
 import Marquee from "@/components/ui/Marquee";
 import Reveal from "@/components/ui/Reveal";
+import Mark from "@/components/ui/Mark";
 import { gifs, photos } from "@/lib/assets";
 
 function Floating({
@@ -200,7 +201,7 @@ export default function Hero() {
         </Reveal>
         <Reveal delay={100}>
           <h1 className="mt-7 font-hero text-[clamp(3rem,9vw,7.5rem)] font-normal leading-[0.98] tracking-tight text-balance [font-synthesis:none]">
-            Every side of <span className="grad-text">you.</span>
+            Every side of <Mark>you</Mark>.
             <br />
             One link.
           </h1>

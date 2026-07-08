@@ -1,5 +1,6 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
+import Mark from "@/components/ui/Mark";
 import { photos } from "@/lib/assets";
 
 type Bubble = {
@@ -123,7 +124,7 @@ export default function Testimonials() {
   return (
     <section className="relative overflow-hidden bg-surface-blush px-6 py-28">
       <SectionHeading
-        title={<>People <span className="grad-text">talk.</span></>}
+        title={<>People <Mark>talk</Mark>.</>}
         sub="Hover a bubble — they react."
       />
 

@@ -1,5 +1,6 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
+import Mark from "@/components/ui/Mark";
 import { gifs, photos } from "@/lib/assets";
 import type { ReactNode } from "react";
 
@@ -156,7 +157,7 @@ export default function Templates() {
   return (
     <section id="templates" className="relative overflow-hidden bg-surface-sky px-6 py-28">
       <SectionHeading
-        title={<>Pick a personality.<br />Make it <span className="grad-text">yours.</span></>}
+        title={<>Pick a personality.<br />Make it <Mark>yours</Mark>.</>}
         sub="Eight starting points, each with its own attitude. Every pixel is editable."
       />
 

@@ -10,6 +10,7 @@
   --color-cream-2: #f4ecdf;
   --color-ink: #23203a;
   --color-ink-soft: #5f5b78;
+  --color-primary: #6d5df6;
   --color-coral: #ff6957;
   --color-sun: #ffc53d;
   --color-mint: #2fd18c;
@@ -80,10 +81,6 @@
   backdrop-filter: blur(16px) saturate(1.5);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
   border: 1px solid color-mix(in srgb, white 85%, transparent);
-}
-
-@utility grad-text {
-  color: var(--color-coral);
 }
 
 @layer base {
