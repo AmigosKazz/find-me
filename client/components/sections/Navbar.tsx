@@ -1,0 +1,45 @@
+"use client";
+
+import Magnetic from "@/components/ui/Magnetic";
+
+const links = [
+  { label: "Product", href: "#showcase" },
+  { label: "Features", href: "#features" },
+  { label: "Templates", href: "#templates" },
+  { label: "Creators", href: "#creators" },
+  { label: "FAQ", href: "#faq" },
+];
+
+export default function Navbar() {
+  return (
+    <header className="fixed inset-x-0 top-4 z-50 px-4">
+      <nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-full glass py-2 pl-5 pr-2 shadow-card">
+        <a href="#top" className="group flex items-center gap-1.5 font-display text-lg font-bold tracking-tight">
+          <span className="inline-block text-coral transition-transform duration-500 group-hover:rotate-180">✳</span>
+          find-me
+        </a>
+        <ul className="hidden items-center gap-1 md:flex">
+          {links.map((l) => (
+            <li key={l.href}>
+              <a
+                href={l.href}
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-white/80 hover:text-ink"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <Magnetic strength={0.25}>
+          <a
+            href="#cta"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            Claim your page
+            <span aria-hidden>→</span>
+          </a>
+        </Magnetic>
+      </nav>
+    </header>
+  );
+}

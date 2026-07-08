@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #fbf7f0;
+  --color-cream-2: #f4ecdf;
+  --color-ink: #23203a;
+  --color-ink-soft: #5f5b78;
+  --color-coral: #ff6957;
+  --color-sun: #ffc53d;
+  --color-mint: #2fd18c;
+  --color-sky: #5aa7ff;
+  --color-lilac: #a78bfa;
+  --color-rose: #ff8ed2;
+
+  --shadow-soft: 0 24px 48px -24px rgb(35 32 58 / 0.18);
+  --shadow-pop: 0 32px 64px -20px rgb(35 32 58 / 0.28);
+  --shadow-card: 0 2px 6px -2px rgb(35 32 58 / 0.08), 0 16px 32px -16px rgb(35 32 58 / 0.14);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-rot: float-rot 9s ease-in-out infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-eq: eq 1.1s ease-in-out infinite;
+  --animate-orbit: orbit 16s linear infinite;
+  --animate-orbit-rev: orbit-rev 16s linear infinite;
+  --animate-spin-slower: spin 24s linear infinite;
+  --animate-bounce-soft: bounce-soft 2.6s ease-in-out infinite;
+  --animate-wave: wave 2.2s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes float-rot {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    33% { transform: translate(6%, -8%) scale(1.15) rotate(30deg); }
+    66% { transform: translate(-8%, 6%) scale(0.9) rotate(-20deg); }
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes eq {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
+  @keyframes orbit {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes orbit-rev {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes bounce-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0deg); }
+    30% { transform: rotate(16deg); }
+    60% { transform: rotate(-8deg); }
+  }
+}
+
+@utility glass {
+  background: color-mix(in srgb, white 68%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, white 85%, transparent);
+}
+
+@utility grad-text {
+  background: linear-gradient(100deg, var(--color-coral), var(--color-rose) 45%, var(--color-lilac) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-coral);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  section {
+    scroll-margin-top: 96px;
+  }
+}
+
+@layer components {
+  /* grain overlay for a handcrafted feel */
+  .noise::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-variant="scale"] { transform: scale(0.9); }
+  .reveal[data-variant="left"] { transform: translateX(-36px); }
+  .reveal[data-variant="right"] { transform: translateX(36px); }
+  .reveal[data-variant="pop"] { transform: translateY(24px) scale(0.94) rotate(var(--reveal-rot, 0deg)); }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+}
