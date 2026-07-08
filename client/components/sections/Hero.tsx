@@ -227,10 +227,10 @@ export default function Hero() {
               placeholder="yourname"
               className="w-full min-w-0 bg-transparent text-sm font-semibold outline-none placeholder:text-ink-soft/50"
             />
-            <Magnetic strength={0.3}>
+            <Magnetic strength={0.3} className="shrink-0">
               <button
                 type="submit"
-                className="shrink-0 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95"
+                className="whitespace-nowrap rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95"
               >
                 Claim it →
               </button>
