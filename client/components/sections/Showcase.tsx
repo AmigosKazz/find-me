@@ -268,7 +268,7 @@ export default function Showcase() {
                 <span className={`grid size-14 place-items-center rounded-2xl text-2xl shadow-card ${s.accent}`}>
                   {s.icon}
                 </span>
-                <h3 className="mt-5 font-display text-3xl font-bold leading-tight sm:text-4xl">{s.title}</h3>
+                <h3 className="mt-5 font-title text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{s.title}</h3>
                 <p className="mt-3 max-w-md text-lg text-ink-soft">{s.blurb}</p>
               </div>
             </div>
