@@ -3,6 +3,7 @@
 @theme {
   --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+  --font-hero: var(--font-thiket), var(--font-syne), ui-sans-serif, system-ui, sans-serif;
 
   --color-cream: #fbf7f0;
   --color-cream-2: #f4ecdf;

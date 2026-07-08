@@ -161,7 +161,6 @@ export default function Templates() {
       </div>
 
       <SectionHeading
-        eyebrow="Start from a vibe"
         title={<>Pick a personality.<br />Make it <span className="grad-text">yours.</span></>}
         sub="Eight starting points, each with its own attitude. Every pixel is editable."
       />

@@ -20,7 +20,6 @@ export default function Categories() {
   return (
     <section id="creators" className="px-6 py-28">
       <SectionHeading
-        eyebrow="Who's here"
         title={<>Made for every kind<br />of <span className="grad-text">maker.</span></>}
         sub="Whatever you create, there's a corner of Find-Me shaped like you."
       />

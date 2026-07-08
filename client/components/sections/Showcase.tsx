@@ -194,7 +194,6 @@ export default function Showcase() {
   return (
     <section id="showcase" className="relative px-6 py-28">
       <SectionHeading
-        eyebrow="See it in action"
         title={<>This is what a <span className="grad-text">Find-Me</span> feels like</>}
         sub="No feature list. Just scroll — the page explains itself."
       />

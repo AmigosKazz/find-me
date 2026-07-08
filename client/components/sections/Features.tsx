@@ -36,7 +36,6 @@ export default function Features() {
   return (
     <section id="features" className="px-6 py-28">
       <SectionHeading
-        eyebrow="Blocks, not buttons"
         title={<>Everything you make.<br />In one <span className="grad-text">playful</span> grid.</>}
         sub="Mix and match blocks until the page feels like yours."
       />

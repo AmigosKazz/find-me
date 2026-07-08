@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
 import { Syne, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const thiket = localFont({
+  variable: "--font-thiket",
+  src: [
+    { path: "../public/font/thiket-typeface/Thiket-Regular.woff", weight: "400", style: "normal" },
+    { path: "../public/font/thiket-typeface/Thiket-Italic.woff", weight: "400", style: "italic" },
+  ],
+});
 
 const syne = Syne({
   variable: "--font-syne",
@@ -25,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${dmSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${syne.variable} ${dmSans.variable} ${thiket.variable} h-full antialiased`}>
       <body className="noise min-h-full flex flex-col">{children}</body>
     </html>
   );

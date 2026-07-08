@@ -128,7 +128,6 @@ export default function Testimonials() {
       </div>
 
       <SectionHeading
-        eyebrow="Word on the street"
         title={<>People <span className="grad-text">talk.</span></>}
         sub="Hover a bubble — they react."
       />

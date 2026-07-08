@@ -203,7 +203,7 @@ export default function Hero() {
           </p>
         </Reveal>
         <Reveal delay={100}>
-          <h1 className="mt-7 font-display text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.95] tracking-tight text-balance">
+          <h1 className="mt-7 font-hero text-[clamp(3rem,9vw,7.5rem)] font-normal leading-[0.98] tracking-tight text-balance [font-synthesis:none]">
             Every side of <span className="grad-text">you.</span>
             <br />
             One link.

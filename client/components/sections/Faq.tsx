@@ -37,7 +37,6 @@ export default function Faq() {
   return (
     <section id="faq" className="px-6 py-28">
       <SectionHeading
-        eyebrow="Quick answers"
         title={<>Curious? <span className="grad-text">Good.</span></>}
       />
 
