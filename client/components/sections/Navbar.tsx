@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-4 z-50 px-4">
       <nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-full border border-white/60 bg-white/70 py-2 pl-5 pr-2 shadow-card backdrop-blur-md [-webkit-backdrop-filter:blur(12px)]">
-        <a href="#top" className="group flex items-center gap-1.5 font-display text-lg font-bold tracking-tight">
+        <a href="#top" className="group flex items-center gap-1.5 font-logo text-lg font-bold tracking-tight">
           <span className="inline-block text-coral transition-transform duration-500 group-hover:rotate-180">✳</span>
           find-me
         </a>

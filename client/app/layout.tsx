@@ -11,6 +11,11 @@ const thiket = localFont({
   ],
 });
 
+const pally = localFont({
+  variable: "--font-pally",
+  src: [{ path: "../public/font/paly/Pally-Bold.otf", weight: "700", style: "normal" }],
+});
+
 const clash = localFont({
   variable: "--font-clash",
   src: [
@@ -44,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${dmSans.variable} ${thiket.variable} ${clash.variable} h-full antialiased`}>
+    <html lang="en" className={`${syne.variable} ${dmSans.variable} ${thiket.variable} ${clash.variable} ${pally.variable} h-full antialiased`}>
       <body className="noise min-h-full flex flex-col">{children}</body>
     </html>
   );
