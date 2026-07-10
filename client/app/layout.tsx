@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -26,12 +26,6 @@ const clash = localFont({
   ],
 });
 
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-});
-
 const dmSans = DM_Sans({
   variable: "--font-dm",
   subsets: ["latin"],
@@ -49,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${dmSans.variable} ${thiket.variable} ${clash.variable} ${pally.variable} h-full antialiased`}>
+    <html lang="en" className={`${dmSans.variable} ${thiket.variable} ${clash.variable} ${pally.variable} h-full antialiased`}>
       <body className="noise min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -45,7 +45,7 @@ function ProfileCard() {
           className="size-14 rounded-full object-cover ring-2 ring-white"
         />
         <div>
-          <p className="font-display text-base font-bold leading-tight">Maya Chen</p>
+          <p className="font-sans text-base font-bold leading-tight">Maya Chen</p>
           <p className="text-sm text-ink-soft">@mayamakes</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ function BookingCard() {
   return (
     <div className="w-56 rotate-2 rounded-3xl bg-ink p-5 text-cream shadow-pop">
       <p className="text-xs font-semibold uppercase tracking-wider text-cream/60">Next opening</p>
-      <p className="mt-1 font-display text-lg font-bold">Thu · 2:30 PM</p>
+      <p className="mt-1 font-sans text-lg font-bold">Thu · 2:30 PM</p>
       <div className="mt-3 flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-xs text-cream/70">
           <span className="size-2 animate-pulse rounded-full bg-mint" />3 spots left
@@ -202,9 +202,9 @@ export default function Hero() {
           </h1>
         </Reveal>
         <Reveal delay={220}>
-          <p className="mt-6 max-w-xl text-lg text-ink-soft sm:text-xl">
+          <p className="mt-6 max-w-xl text-lg text-ink-soft sm:text-xl font-sans">
             Videos, portfolio, booking, music, products — a personal page that feels like{" "}
-            <em className="font-semibold not-italic text-ink">you</em>, not a list of buttons.
+            <em className="font-semibold not-italic text-ink font-sans">you</em>, not a list of buttons.
           </p>
         </Reveal>
 
@@ -250,8 +250,8 @@ export default function Hero() {
       {/* roles marquee */}
       <Marquee className="mt-14 opacity-80" duration={30}>
         {roles.map((r) => (
-          <span key={r} className="mx-5 flex items-center gap-10 font-display text-xl font-bold text-ink/60">
-            {r} <span className="text-coral" aria-hidden>✳</span>
+          <span key={r} className="mx-5 flex items-center gap-10 font-sans text-sm font-bold text-ink/60">
+            {r} <span className="text-ink" aria-hidden>✳</span>
           </span>
         ))}
       </Marquee>

@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-thiket), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
-  --font-hero: var(--font-thiket), var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --default-font-family: var(--font-sans);
+  --font-hero: var(--font-thiket), ui-sans-serif, system-ui, sans-serif;
   --font-title: var(--font-clash), ui-sans-serif, system-ui, sans-serif;
-  --font-logo: var(--font-pally), var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-pally), var(--font-thiket), ui-sans-serif, system-ui, sans-serif;
 
   --color-cream: #fbf7f0;
   --color-cream-2: #f4ecdf;

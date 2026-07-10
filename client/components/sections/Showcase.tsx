@@ -217,10 +217,10 @@ export default function Showcase() {
                 <div className="flex items-center gap-3 border-b border-ink/5 px-5 py-4">
                   <img src={photos.portrait} alt="" className="size-11 rounded-full object-cover ring-2 ring-white" />
                   <div className="flex-1">
-                    <p className="font-display text-sm font-bold">Maya Chen</p>
+                    <p className="font-sans text-sm font-bold">Maya Chen</p>
                     <p className="text-xs text-ink-soft">find-me.io/mayamakes</p>
                   </div>
-                  <span className={`size-2.5 rounded-full transition-colors duration-500 ${steps[active].accent}`} />
+                  <span className={`size-2.5 rounded-full transition-colors duration-500 font-sans ${steps[active].accent}`} />
                 </div>
                 {/* tab strip */}
                 <div className="flex gap-1.5 overflow-hidden px-5 pt-4">

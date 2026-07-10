@@ -59,8 +59,8 @@ export default function Features() {
           </div>
           <div className="mt-5 flex items-end justify-between gap-4">
             <div>
-              <Label>Videos that autoplay beautifully</Label>
-              <p className="mt-1 text-sm text-ink-soft">YouTube, TikTok, Vimeo, uploads.</p>
+              <Label className="font-sans">Videos that autoplay beautifully</Label>
+              <p className="mt-1 text-sm text-ink-soft font-sans">YouTube, TikTok, Vimeo, uploads.</p>
             </div>
             <span className="hidden rounded-full bg-coral/10 px-3 py-1.5 text-xs font-bold text-coral sm:block">
               most loved
@@ -93,7 +93,7 @@ export default function Features() {
               <p className="text-xs text-ink-soft">2:14 / 3:38</p>
             </div>
           </div>
-          <Label className="mt-6">Your sound, streaming inline</Label>
+          <Label className="mt-6 font-sans">Your sound, streaming inline</Label>
         </Card>
 
         {/* gallery — fanned photos */}
