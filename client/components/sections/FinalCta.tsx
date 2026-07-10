@@ -6,12 +6,6 @@ export default function FinalCta() {
     <section id="cta" className="px-6 pb-28 pt-10">
       <Reveal variant="scale">
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[3rem] bg-ink px-6 py-24 text-center text-cream shadow-pop sm:py-32">
-          {/* floating shapes */}
-          <span aria-hidden className="absolute left-[8%] top-[18%] text-4xl animate-float">✳</span>
-          <span aria-hidden className="absolute right-[10%] top-[24%] text-3xl animate-float-rot" style={{ animationDelay: "1s" }}>🌀</span>
-          <span aria-hidden className="absolute bottom-[20%] left-[16%] text-3xl animate-float-rot" style={{ animationDelay: "2s" }}>⭐</span>
-          <span aria-hidden className="absolute bottom-[16%] right-[14%] text-4xl animate-float" style={{ animationDelay: "0.5s" }}>🫧</span>
-
           <div className="relative">
             <Reveal delay={100}>
               <h2 className="mx-auto max-w-3xl font-title text-[clamp(2.5rem,7vw,5.5rem)] font-bold leading-[0.98] tracking-tight text-balance">
@@ -31,7 +25,7 @@ export default function FinalCta() {
                     className="inline-flex items-center gap-3 rounded-full bg-cream px-9 py-4.5 font-display text-lg font-bold text-ink transition-transform duration-300 hover:scale-105 active:scale-95"
                   >
                     Claim your Find-Me
-                    <span className="grid size-8 place-items-center rounded-full bg-coral text-sm text-white" aria-hidden>
+                    <span className="grid size-8 place-items-center rounded-full bg-ink text-sm text-white" aria-hidden>
                       →
                     </span>
                   </a>

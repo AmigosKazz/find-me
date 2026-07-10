@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import LogoMark from "@/components/ui/LogoMark";
 
 export default function AuthShell({
   children,
@@ -16,11 +17,9 @@ export default function AuthShell({
         <header className="flex items-center justify-between">
           <Link
             href="/"
-            className="group flex items-center gap-1.5 font-display text-lg font-bold tracking-tight"
+            className="group flex items-center gap-1.5 font-logo text-lg font-bold tracking-tight text-ink"
           >
-            <span className="inline-block text-coral transition-transform duration-500 group-hover:rotate-180">
-              ✳
-            </span>
+            <LogoMark className="size-[1.05em] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5 group-hover:-rotate-12" />
             find-me
           </Link>
           <p className="hidden text-sm font-medium text-ink-soft sm:block">

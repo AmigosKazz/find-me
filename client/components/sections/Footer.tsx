@@ -1,3 +1,5 @@
+import LogoMark from "@/components/ui/LogoMark";
+
 const cols = [
   { title: "Product", links: ["Features", "Templates", "Pricing", "What's new"] },
   { title: "Creators", links: ["Explore pages", "Success stories", "Community"] },
@@ -11,8 +13,8 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-14 md:flex-row md:justify-between">
           <div className="max-w-xs">
-            <a href="#top" className="group flex items-center gap-1.5 font-display text-2xl font-extrabold tracking-tight">
-              <span className="inline-block text-coral transition-transform duration-500 group-hover:rotate-180">✳</span>
+            <a href="#top" className="group flex items-center gap-1.5 font-logo text-2xl font-bold tracking-tight text-ink">
+              <LogoMark className="size-[1.05em] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5 group-hover:-rotate-12" />
               find-me
             </a>
             <p className="mt-4 text-sm leading-relaxed text-ink-soft">
