@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Magnetic from "@/components/ui/Magnetic";
 
 const links = [
@@ -30,15 +31,23 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
-        <Magnetic strength={0.25}>
-          <a
-            href="#cta"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95"
+        <div className="flex items-center gap-1">
+          <Link
+            href="/login"
+            className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink sm:inline-block"
           >
-            Claim your page
-            <span aria-hidden>→</span>
-          </a>
-        </Magnetic>
+            Log in
+          </Link>
+          <Magnetic strength={0.25}>
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95"
+            >
+              Claim your page
+              <span aria-hidden>→</span>
+            </Link>
+          </Magnetic>
+        </div>
       </nav>
     </header>
   );
