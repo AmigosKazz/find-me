@@ -211,9 +211,9 @@ export default function Hero() {
         <Reveal delay={340} className="mt-9 w-full max-w-md">
           <form
             onSubmit={(e) => e.preventDefault()}
-            className="flex items-center gap-1 rounded-full glass p-1.5 pl-5 shadow-soft"
+            className="flex items-center gap-1 rounded-full glass p-1.5 pl-4 shadow-soft sm:pl-5"
           >
-            <label htmlFor="handle" className="shrink-0 text-sm font-semibold text-ink-soft">
+            <label htmlFor="handle" className="shrink-0 text-[13px] font-semibold text-ink-soft sm:text-sm">
               find-me.io/
             </label>
             <input
@@ -225,9 +225,10 @@ export default function Hero() {
             <Magnetic strength={0.3} className="shrink-0">
               <button
                 type="submit"
-                className="whitespace-nowrap rounded-full bg-ink px-5 py-3 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95"
+                aria-label="Claim your handle"
+                className="whitespace-nowrap rounded-full bg-ink px-4 py-3 text-sm font-semibold text-cream transition-transform duration-300 hover:scale-105 active:scale-95 sm:px-5"
               >
-                Claim it →
+                <span className="hidden sm:inline">Claim it </span>→
               </button>
             </Magnetic>
           </form>

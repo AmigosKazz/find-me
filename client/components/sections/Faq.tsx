@@ -36,7 +36,7 @@ export default function Faq() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="px-6 py-28">
+    <section id="faq" className="px-6 py-20 sm:py-28">
       <SectionHeading
         title={<>Curious? <Mark>Good</Mark>.</>}
       />

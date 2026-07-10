@@ -19,7 +19,7 @@ const cats = [
 
 export default function Categories() {
   return (
-    <section id="creators" className="px-6 py-28">
+    <section id="creators" className="px-6 py-20 sm:py-28">
       <SectionHeading
         title={<>Made for every kind<br />of <Mark>maker</Mark>.</>}
         sub="Whatever you create, there's a corner of Find-Me shaped like you."

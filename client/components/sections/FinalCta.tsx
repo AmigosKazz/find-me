@@ -3,9 +3,9 @@ import Reveal from "@/components/ui/Reveal";
 
 export default function FinalCta() {
   return (
-    <section id="cta" className="px-6 pb-28 pt-10">
+    <section id="cta" className="px-6 pb-20 pt-10 sm:pb-28">
       <Reveal variant="scale">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[3rem] bg-ink px-6 py-24 text-center text-cream shadow-pop sm:py-32">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-6 py-20 text-center text-cream shadow-pop sm:rounded-[3rem] sm:py-32">
           <div className="relative">
             <Reveal delay={100}>
               <h2 className="mx-auto max-w-3xl font-title text-[clamp(2.5rem,7vw,5.5rem)] font-bold leading-[0.98] tracking-tight text-balance">

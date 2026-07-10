@@ -155,7 +155,7 @@ const templates: Template[] = [
 
 export default function Templates() {
   return (
-    <section id="templates" className="relative overflow-hidden bg-wine px-6 py-28">
+    <section id="templates" className="relative overflow-hidden bg-wine px-6 py-20 sm:py-28">
       <SectionHeading
         tone="dark"
         title={<>Pick a personality.<br />Make it <Mark bg="bg-sun shadow-sun/50" text="text-ink">yours</Mark>.</>}

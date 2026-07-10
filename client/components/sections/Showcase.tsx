@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Mark from "@/components/ui/Mark";
+import { FacebookIcon, InstagramIcon, TikTokIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { gifs, photos } from "@/lib/assets";
 
 type Step = {
@@ -164,10 +165,19 @@ const steps: Step[] = [
     accent: "bg-rose",
     panel: (
       <div className="flex h-full flex-col justify-center gap-3">
-        <div className="grid grid-cols-4 gap-2 text-xl">
-          {["🐦", "📸", "🎥", "💼"].map((s, i) => (
-            <span key={i} className="grid aspect-square place-items-center rounded-2xl bg-white shadow-card">
-              {s}
+        <div className="grid grid-cols-4 gap-2">
+          {[
+            { name: "Facebook", Icon: FacebookIcon, color: "text-[#1877F2]" },
+            { name: "Instagram", Icon: InstagramIcon, color: "text-[#E1306C]" },
+            { name: "TikTok", Icon: TikTokIcon, color: "text-ink" },
+            { name: "LinkedIn", Icon: LinkedInIcon, color: "text-[#0A66C2]" },
+          ].map(({ name, Icon, color }) => (
+            <span
+              key={name}
+              aria-label={name}
+              className={`grid aspect-square place-items-center rounded-2xl bg-white shadow-card ${color}`}
+            >
+              <Icon className="size-6" />
             </span>
           ))}
         </div>
@@ -175,7 +185,7 @@ const steps: Step[] = [
           <p className="text-xs font-semibold text-ink-soft">say hi</p>
           <p className="text-sm font-bold">hello@mayamakes.com</p>
         </div>
-        <button className="rounded-full bg-ink py-3 text-sm font-bold text-cream">Hire me ✨</button>
+        <button className="rounded-full bg-ink py-3 text-sm font-bold text-cream">Hire me</button>
       </div>
     ),
   },
@@ -184,6 +194,18 @@ const steps: Step[] = [
 export default function Showcase() {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    const tab = tabRefs.current[active];
+    if (!strip || !tab) return;
+    strip.scrollTo({
+      left: tab.offsetLeft - strip.clientWidth / 2 + tab.clientWidth / 2,
+      behavior: "smooth",
+    });
+  }, [active]);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -201,7 +223,7 @@ export default function Showcase() {
   }, []);
 
   return (
-    <section id="showcase" className="relative px-6 py-28">
+    <section id="showcase" className="relative px-6 py-20 sm:py-28">
       <SectionHeading
         title={<>This is what a <Mark>Find-Me</Mark> feels like</>}
         sub="No feature list. Just scroll — the page explains itself."
@@ -223,11 +245,12 @@ export default function Showcase() {
                   <span className={`size-2.5 rounded-full transition-colors duration-500 font-sans ${steps[active].accent}`} />
                 </div>
                 {/* tab strip */}
-                <div className="flex gap-1.5 overflow-hidden px-5 pt-4">
+                <div ref={stripRef} className="flex gap-1.5 overflow-x-auto px-5 pt-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {steps.map((s, i) => (
                     <span
                       key={s.id}
-                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-500 ${
+                      ref={(el) => { tabRefs.current[i] = el; }}
+                      className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold transition-all duration-500 ${
                         i === active ? `${s.accent} text-white` : "bg-ink/5 text-ink-soft"
                       }`}
                     >
@@ -267,7 +290,7 @@ export default function Showcase() {
               ref={(el) => {
                 refs.current[i] = el;
               }}
-              className="flex min-h-[52vh] flex-col justify-center py-10 lg:min-h-[64vh]"
+              className="flex min-h-[42vh] flex-col justify-center py-8 sm:py-10 lg:min-h-[64vh]"
             >
               <div
                 className={`transition-all duration-500 ${

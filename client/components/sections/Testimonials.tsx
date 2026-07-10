@@ -122,7 +122,7 @@ function BubbleCard({ b }: { b: Bubble }) {
 
 export default function Testimonials() {
   return (
-    <section className="relative overflow-hidden bg-royal px-6 py-28">
+    <section className="relative overflow-hidden bg-royal px-6 py-20 sm:py-28">
       <SectionHeading
         tone="dark"
         title={<>People <Mark bg="bg-sun shadow-sun/50" text="text-ink">talk</Mark>.</>}

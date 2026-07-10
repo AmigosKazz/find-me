@@ -36,7 +36,7 @@ function Label({ children, className = "" }: { children: ReactNode; className?: 
 
 export default function Features() {
   return (
-    <section id="features" className="bg-forest px-6 py-28">
+    <section id="features" className="bg-forest px-6 py-20 sm:py-28">
       <SectionHeading
         tone="dark"
         title={<>Everything you make.<br />In one <Mark bg="bg-sun shadow-sun/50" text="text-ink">playful</Mark> grid.</>}
