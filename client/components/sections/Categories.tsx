@@ -3,18 +3,18 @@ import Reveal from "@/components/ui/Reveal";
 import Mark from "@/components/ui/Mark";
 
 const cats = [
-  { name: "Designers", emoji: "🎨", count: "18k pages", bg: "bg-lilac/25", blob: "bg-lilac/50", tall: true },
-  { name: "Musicians", emoji: "🎧", count: "12k pages", bg: "bg-sky/20", blob: "bg-sky/45" },
-  { name: "Photographers", emoji: "📸", count: "15k pages", bg: "bg-sun/30", blob: "bg-sun/60", tall: true },
-  { name: "Coaches", emoji: "🧘", count: "8k pages", bg: "bg-mint/20", blob: "bg-mint/45" },
-  { name: "Developers", emoji: "💻", count: "21k pages", bg: "bg-ink/5", blob: "bg-ink/15" },
-  { name: "Writers", emoji: "✍️", count: "9k pages", bg: "bg-rose/20", blob: "bg-rose/45", tall: true },
-  { name: "Streamers", emoji: "🎮", count: "14k pages", bg: "bg-coral/15", blob: "bg-coral/40" },
-  { name: "Founders", emoji: "🚀", count: "6k pages", bg: "bg-sky/20", blob: "bg-sky/45", tall: true },
-  { name: "Chefs", emoji: "🍳", count: "5k pages", bg: "bg-sun/30", blob: "bg-sun/60" },
-  { name: "Fitness", emoji: "🏋️", count: "10k pages", bg: "bg-mint/20", blob: "bg-mint/45", tall: true },
-  { name: "Educators", emoji: "📚", count: "7k pages", bg: "bg-lilac/25", blob: "bg-lilac/50" },
-  { name: "Filmmakers", emoji: "🎬", count: "11k pages", bg: "bg-rose/20", blob: "bg-rose/45" },
+  { name: "Designers", img: "designer.png", count: "18k pages", bg: "bg-lilac/25", tall: true },
+  { name: "Musicians", img: "musicien.png", count: "12k pages", bg: "bg-sky/20" },
+  { name: "Photographers", img: "photographer.png", count: "15k pages", bg: "bg-sun/30", tall: true },
+  { name: "Coaches", img: "coach.png", count: "8k pages", bg: "bg-mint/20" },
+  { name: "Developers", img: "developer.png", count: "21k pages", bg: "bg-ink/5" },
+  { name: "Writers", img: "writer.svg", count: "9k pages", bg: "bg-rose/20", tall: true },
+  { name: "Streamers", img: "streamer.png", count: "14k pages", bg: "bg-coral/15" },
+  { name: "Founders", img: "founder.png", count: "6k pages", bg: "bg-sky/20", tall: true },
+  { name: "Chefs", img: "chef.png", count: "5k pages", bg: "bg-sun/30" },
+  { name: "Fitness", img: "fitness.png", count: "10k pages", bg: "bg-mint/20", tall: true },
+  { name: "Educators", img: "teacher.png", count: "7k pages", bg: "bg-lilac/25" },
+  { name: "Filmmakers", img: "film-maker.png", count: "11k pages", bg: "bg-rose/20" },
 ];
 
 export default function Categories() {
@@ -34,10 +34,13 @@ export default function Categories() {
                 c.tall ? "min-h-56" : "min-h-40"
               }`}
             >
-              <span
-                className={`grid size-14 place-items-center rounded-2xl ${c.blob} text-3xl transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110`}
-              >
-                {c.emoji}
+              <span className="grid size-20 place-items-center overflow-hidden rounded-2xl bg-white/70 p-2 shadow-sm ring-1 ring-ink/5 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
+                <img
+                  src={`/image/illustration/${encodeURIComponent(c.img)}`}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-contain"
+                />
               </span>
               <div className="mt-6">
                 <p className="font-display text-xl font-bold">{c.name}</p>
