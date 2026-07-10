@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: var(--font-thiket), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
   --default-font-family: var(--font-sans);
   --font-hero: var(--font-thiket), ui-sans-serif, system-ui, sans-serif;

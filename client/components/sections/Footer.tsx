@@ -1,4 +1,12 @@
 import LogoMark from "@/components/ui/LogoMark";
+import { InstagramIcon, FacebookIcon, TikTokIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
+
+const socials = [
+  { name: "Instagram", Icon: InstagramIcon, hover: "group-hover:text-[#E1306C]" },
+  { name: "Facebook", Icon: FacebookIcon, hover: "group-hover:text-[#1877F2]" },
+  { name: "TikTok", Icon: TikTokIcon, hover: "group-hover:text-ink" },
+  { name: "LinkedIn", Icon: LinkedInIcon, hover: "group-hover:text-[#0A66C2]" },
+];
 
 const cols = [
   { title: "Product", links: ["Features", "Templates", "Pricing", "What's new"] },
@@ -21,14 +29,14 @@ export default function Footer() {
               Your corner of the internet — built in minutes, remembered for years.
             </p>
             <div className="mt-6 flex gap-2.5">
-              {["🐦", "📸", "🎥", "💼"].map((s, i) => (
+              {socials.map(({ name, Icon, hover }) => (
                 <a
-                  key={i}
+                  key={name}
                   href="#top"
-                  aria-label="Social link"
-                  className="grid size-10 place-items-center rounded-full bg-white shadow-card transition-transform duration-300 hover:-translate-y-1"
+                  aria-label={name}
+                  className="group grid size-10 place-items-center rounded-full bg-white text-ink shadow-card transition-transform duration-300 hover:-translate-y-1"
                 >
-                  {s}
+                  <Icon className={`size-[18px] transition-colors ${hover}`} />
                 </a>
               ))}
             </div>
