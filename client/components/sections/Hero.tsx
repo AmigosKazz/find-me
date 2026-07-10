@@ -141,7 +141,7 @@ function PolaroidCard() {
         className="aspect-square w-full rounded-xl object-cover"
       />
       <figcaption className="pt-2 text-center text-xs font-semibold text-ink-soft">
-        shot on film 🎞️
+        shot on film
       </figcaption>
     </figure>
   );

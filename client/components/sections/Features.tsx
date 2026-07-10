@@ -1,6 +1,7 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import Mark from "@/components/ui/Mark";
+import { SOCIALS } from "@/components/ui/BrandIcons";
 import { gifs, photos } from "@/lib/assets";
 import type { ReactNode } from "react";
 
@@ -51,7 +52,7 @@ export default function Features() {
               alt="Video block preview"
               className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
-            <span className="absolute left-4 top-4 rounded-full glass px-3 py-1 text-xs font-bold">🎬 Video</span>
+            <span className="absolute left-4 top-4 rounded-full glass px-3 py-1 text-xs font-bold">Video</span>
             <span className="absolute bottom-4 right-4 grid size-12 place-items-center rounded-full bg-white/95 shadow-card transition-transform duration-500 group-hover:scale-110">
               ▶
             </span>
@@ -70,7 +71,7 @@ export default function Features() {
         {/* music */}
         <Card className="md:col-span-2" delay={80} rotate={1.5}>
           <div className="flex items-center justify-between">
-            <span className="rounded-full bg-lilac/15 px-3 py-1 text-xs font-bold text-lilac">🎧 Music</span>
+            <span className="rounded-full bg-lilac/15 px-3 py-1 text-xs font-bold text-lilac">Music</span>
             <div className="flex h-5 items-end gap-[3px]" aria-hidden>
               {[0, 0.15, 0.3, 0.45, 0.2].map((d, i) => (
                 <span
@@ -97,7 +98,7 @@ export default function Features() {
 
         {/* gallery — fanned photos */}
         <Card className="md:col-span-2" delay={0} rotate={-1.5}>
-          <span className="rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink">📸 Gallery</span>
+          <span className="rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink">Gallery</span>
           <div className="relative mx-auto mt-6 h-40 w-36">
             {[photos.outside, photos.landscape, photos.coffee].map((src, i) => (
               <img
@@ -119,7 +120,7 @@ export default function Features() {
 
         {/* portfolio */}
         <Card className="md:col-span-2" delay={80} rotate={1}>
-          <span className="rounded-full bg-sky/15 px-3 py-1 text-xs font-bold text-sky">🗂️ Portfolio</span>
+          <span className="rounded-full bg-sky/15 px-3 py-1 text-xs font-bold text-sky">Portfolio</span>
           <div className="mt-6 space-y-2.5">
             {["Kilima rebrand", "Wavely app", "Poster series"].map((p, i) => (
               <div
@@ -136,7 +137,7 @@ export default function Features() {
 
         {/* booking */}
         <Card className="md:col-span-2" delay={160} rotate={-1}>
-          <span className="rounded-full bg-mint/20 px-3 py-1 text-xs font-bold text-ink">🗓️ Booking</span>
+          <span className="rounded-full bg-mint/20 px-3 py-1 text-xs font-bold text-ink">Booking</span>
           <div className="mt-6 grid grid-cols-5 gap-1.5">
             {Array.from({ length: 10 }, (_, i) => (
               <span
@@ -157,20 +158,30 @@ export default function Features() {
 
         {/* socials — orbit */}
         <Card className="md:col-span-2" delay={0} rotate={1.5}>
-          <span className="rounded-full bg-coral/10 px-3 py-1 text-xs font-bold text-coral">🪐 Socials</span>
+          <span className="rounded-full bg-coral/10 px-3 py-1 text-xs font-bold text-coral">Socials</span>
           <div className="relative mx-auto mt-4 grid size-40 place-items-center">
             <img src={photos.portrait} alt="" className="size-14 rounded-full object-cover ring-4 ring-white shadow-card" />
             <div className="absolute inset-0 animate-orbit">
-              {[
-                { e: "🐦", pos: "left-1/2 top-0 -translate-x-1/2" },
-                { e: "📸", pos: "right-0 top-1/2 -translate-y-1/2" },
-                { e: "🎥", pos: "left-1/2 bottom-0 -translate-x-1/2" },
-                { e: "💼", pos: "left-0 top-1/2 -translate-y-1/2" },
-              ].map((s) => (
-                <span key={s.e} className={`absolute ${s.pos} grid size-9 place-items-center rounded-full bg-white text-sm shadow-card animate-orbit-rev`}>
-                  {s.e}
-                </span>
-              ))}
+              {SOCIALS.map((s, i) => {
+                const angle = (-90 + i * (360 / SOCIALS.length)) * (Math.PI / 180);
+                const left = 80 + 65 * Math.cos(angle);
+                const top = 80 + 65 * Math.sin(angle);
+                return (
+                  <span
+                    key={s.name}
+                    className="absolute"
+                    style={{ left, top, transform: "translate(-50%,-50%)" }}
+                  >
+                    <span
+                      className="grid size-9 place-items-center rounded-full text-white shadow-card animate-orbit-rev"
+                      style={s.style}
+                      aria-label={s.name}
+                    >
+                      <s.Icon className={`size-[18px] ${s.iconClass ?? ""}`} />
+                    </span>
+                  </span>
+                );
+              })}
             </div>
           </div>
           <Label className="mt-4">All your handles, in orbit</Label>
@@ -178,7 +189,7 @@ export default function Features() {
 
         {/* products */}
         <Card className="md:col-span-2" delay={80} rotate={-1.5}>
-          <span className="rounded-full bg-sun/25 px-3 py-1 text-xs font-bold">🛍️ Products</span>
+          <span className="rounded-full bg-sun/25 px-3 py-1 text-xs font-bold">Products</span>
           <div className="relative mt-6 overflow-hidden rounded-2xl">
             <img src={photos.coffee} alt="Product preview" className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <span className="absolute right-3 top-3 rounded-full bg-sun px-3 py-1 text-xs font-extrabold shadow-card animate-bounce-soft">
@@ -190,7 +201,7 @@ export default function Features() {
 
         {/* resume */}
         <Card className="md:col-span-2" delay={160} rotate={1}>
-          <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-bold">📄 Resume</span>
+          <span className="rounded-full bg-ink/5 px-3 py-1 text-xs font-bold">Resume</span>
           <div className="mt-6 space-y-2 rounded-2xl bg-cream-2/70 p-4">
             <div className="h-2 w-3/4 rounded-full bg-ink/15" />
             <div className="h-2 w-full rounded-full bg-ink/10" />

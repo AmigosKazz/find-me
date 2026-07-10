@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import AuthShell from "@/components/auth/AuthShell";
-import AuthForm from "@/components/auth/AuthForm";
-import Mark from "@/components/ui/Mark";
+import RegisterWizard from "@/components/auth/RegisterWizard";
 import { ParallaxPanel, Layer } from "@/components/auth/Parallax";
 
 export const metadata: Metadata = {
@@ -102,13 +101,7 @@ export default function RegisterPage() {
       alt={{ text: "Already have a page?", label: "Log in", href: "/login" }}
       panel={<RegisterPanel />}
     >
-      <div className="mb-8">
-        <h1 className="font-hero text-[clamp(2.4rem,5vw,3.4rem)] font-normal leading-[1.02] tracking-tight">
-          Claim your <Mark bg="bg-coral shadow-coral/60">link</Mark>.
-        </h1>
-        <p className="mt-3 text-base text-ink-soft">Free forever. Live in 2 minutes.</p>
-      </div>
-      <AuthForm mode="register" />
+      <RegisterWizard />
     </AuthShell>
   );
 }
