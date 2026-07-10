@@ -8,7 +8,7 @@ import { gifs, photos } from "@/lib/assets";
 type Step = {
   id: string;
   label: string;
-  icon: string;
+  icon: ReactNode;
   title: string;
   blurb: string;
   accent: string;
@@ -23,11 +23,19 @@ function Chat({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
+function Ic({ children }: { children: ReactNode }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+
 const steps: Step[] = [
   {
     id: "video",
     label: "Video",
-    icon: "🎬",
+    icon: <Ic><path d="m22 8-6 4 6 4V8Z" /><rect x="2" y="6" width="14" height="12" rx="2" /></Ic>,
     title: "Drop your latest video, front and center",
     blurb: "Reels, YouTube, showreels — they play right on your page.",
     accent: "bg-coral",
@@ -47,7 +55,7 @@ const steps: Step[] = [
   {
     id: "gallery",
     label: "Gallery",
-    icon: "📸",
+    icon: <Ic><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></Ic>,
     title: "A gallery that feels like a gallery",
     blurb: "Not thumbnails in a row. A wall of your best shots.",
     accent: "bg-sun",
@@ -68,7 +76,7 @@ const steps: Step[] = [
   {
     id: "portfolio",
     label: "Work",
-    icon: "🗂️",
+    icon: <Ic><rect width="20" height="14" x="2" y="7" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></Ic>,
     title: "Your work, told like a story",
     blurb: "Case studies, projects and clients — beautifully stacked.",
     accent: "bg-lilac",
@@ -93,7 +101,7 @@ const steps: Step[] = [
   {
     id: "testimonials",
     label: "Love",
-    icon: "💬",
+    icon: <Ic><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></Ic>,
     title: "Let your clients do the talking",
     blurb: "Real words from real people, styled like a conversation.",
     accent: "bg-sky",
@@ -113,7 +121,7 @@ const steps: Step[] = [
   {
     id: "booking",
     label: "Booking",
-    icon: "🗓️",
+    icon: <Ic><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></Ic>,
     title: "Get booked while you sleep",
     blurb: "Visitors pick a slot and pay. No back-and-forth emails.",
     accent: "bg-mint",
@@ -150,7 +158,7 @@ const steps: Step[] = [
   {
     id: "contact",
     label: "Contact",
-    icon: "✉️",
+    icon: <Ic><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></Ic>,
     title: "Every way to reach you, one tap away",
     blurb: "Socials, email, DMs — pick your channels, skip the clutter.",
     accent: "bg-rose",
@@ -266,7 +274,7 @@ export default function Showcase() {
                   i === active ? "translate-x-0 opacity-100" : "translate-x-2 opacity-35"
                 }`}
               >
-                <span className={`grid size-14 place-items-center rounded-2xl text-2xl shadow-card ${s.accent}`}>
+                <span className={`grid size-14 place-items-center rounded-2xl text-white shadow-card ${s.accent}`}>
                   {s.icon}
                 </span>
                 <h3 className="mt-5 font-title text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{s.title}</h3>
