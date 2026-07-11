@@ -23,24 +23,24 @@ export default function AboutPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative flex min-h-svh flex-col justify-center overflow-hidden bg-cream px-6 pt-36 pb-24 sm:pt-40 sm:pb-32">
+        <section className="relative flex min-h-svh flex-col justify-center overflow-hidden bg-lilac px-6 pt-36 pb-24 sm:pt-40 sm:pb-32">
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-24 top-24 -z-10 size-96 rounded-full bg-sun/25 blur-3xl"
+            className="pointer-events-none absolute -right-24 top-24 -z-10 size-96 rounded-full bg-sun/45 blur-3xl"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -left-24 bottom-0 -z-10 size-80 rounded-full bg-primary/15 blur-3xl"
+            className="pointer-events-none absolute -left-24 bottom-0 -z-10 size-80 rounded-full bg-white/35 blur-3xl"
           />
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="flex flex-col items-start text-left">
               <Reveal delay={120}>
                 <h1 className="mt-7 font-hero text-[clamp(2.75rem,7vw,5.5rem)] font-normal leading-[0.98] tracking-tight text-balance [font-synthesis:none]">
-                  A little app born from a big <Mark>setback</Mark>.
+                  A little app born from a big <Mark bg="bg-sun shadow-sun/50" text="text-ink">setback</Mark>.
                 </h1>
               </Reveal>
               <Reveal delay={240}>
-                <p className="mt-6 max-w-lg text-lg text-ink-soft sm:text-xl">
+                <p className="mt-6 max-w-lg text-lg text-ink/80 sm:text-xl">
                   Find-Me started as a way to have fun and learn after losing my job. Then I noticed it was solving something real — so I never stopped.
                 </p>
               </Reveal>
@@ -61,7 +61,7 @@ export default function AboutPage() {
         </section>
 
         {/* Story — plain text */}
-        <section className="bg-cream px-6 pt-10 pb-20 sm:pt-16 sm:pb-28">
+        <section className="bg-white px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
           <div className="mx-auto max-w-2xl">
             <Reveal>
               <h2 className="font-title text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
@@ -80,18 +80,14 @@ export default function AboutPage() {
         </section>
 
         {/* Founder note */}
-        <section className="bg-cream px-6 pb-20 sm:pb-28">
+        <section className="bg-white px-6 pb-20 sm:pb-28">
           <Reveal variant="scale">
-            <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] bg-ink px-7 py-14 text-cream shadow-pop sm:rounded-[2.5rem] sm:px-14 sm:py-16">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/30 blur-3xl"
-              />
+            <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] bg-coral px-7 py-14 text-cream shadow-pop sm:rounded-[2.5rem] sm:px-14 sm:py-16">
               <div className="relative flex flex-col items-center gap-8 text-center sm:flex-row sm:items-start sm:gap-10 sm:text-left">
                 <img
                   src="/image/about/kazz.jpg"
                   alt="Kaznarah A."
-                  className="size-24 shrink-0 rounded-full object-cover shadow-soft ring-4 ring-cream/15"
+                  className="size-24 shrink-0 rounded-full object-cover shadow-soft"
                 />
                 <div>
                   <p className="text-2xl font-medium leading-snug text-cream sm:text-[1.7rem]">
@@ -99,7 +95,7 @@ export default function AboutPage() {
                   </p>
                   <div className="mt-6 flex flex-col items-center gap-1 sm:items-start">
                     <p className="font-title text-lg font-semibold text-cream">Kaznarah A. Ph</p>
-                    <p className="text-sm text-cream/60">Founder &amp; builder · Madagascar 🇲🇬</p>
+                    <p className="text-sm text-cream/75">Founder &amp; builder from Madagascar</p>
                   </div>
                 </div>
               </div>
