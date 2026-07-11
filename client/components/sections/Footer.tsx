@@ -9,10 +9,39 @@ const socials = [
 ];
 
 const cols = [
-  { title: "Product", links: ["Features", "Templates", "Pricing", "What's new"] },
-  { title: "Creators", links: ["Explore pages", "Success stories", "Community"] },
-  { title: "Company", links: ["About", "Blog", "Careers", "Contact"] },
-  { title: "Legal", links: ["Privacy", "Terms"] },
+  {
+    title: "Product",
+    links: [
+      { label: "Features", href: "/#features" },
+      { label: "Templates", href: "/#templates" },
+      { label: "Pricing", href: "#top" },
+      { label: "What's new", href: "#top" },
+    ],
+  },
+  {
+    title: "Creators",
+    links: [
+      { label: "Explore pages", href: "#top" },
+      { label: "Success stories", href: "#top" },
+      { label: "Community", href: "#top" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Blog", href: "#top" },
+      { label: "Careers", href: "#top" },
+      { label: "Contact", href: "#top" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy", href: "#top" },
+      { label: "Terms", href: "#top" },
+    ],
+  },
 ];
 
 export default function Footer() {
@@ -47,9 +76,9 @@ export default function Footer() {
                 <p className="font-display text-sm font-bold">{c.title}</p>
                 <ul className="mt-4 space-y-2.5">
                   {c.links.map((l) => (
-                    <li key={l}>
-                      <a href="#top" className="text-sm text-ink-soft transition-colors hover:text-ink">
-                        {l}
+                    <li key={l.label}>
+                      <a href={l.href} className="text-sm text-ink-soft transition-colors hover:text-ink">
+                        {l.label}
                       </a>
                     </li>
                   ))}

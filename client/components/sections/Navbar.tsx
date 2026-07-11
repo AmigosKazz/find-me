@@ -6,11 +6,11 @@ import Magnetic from "@/components/ui/Magnetic";
 import LogoMark from "@/components/ui/LogoMark";
 
 const links = [
-  { label: "Product", href: "#showcase" },
-  { label: "Features", href: "#features" },
-  { label: "Templates", href: "#templates" },
-  { label: "Creators", href: "#creators" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Product", href: "/#showcase" },
+  { label: "Features", href: "/#features" },
+  { label: "Templates", href: "/#templates" },
+  { label: "Creators", href: "/#creators" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export default function Navbar() {

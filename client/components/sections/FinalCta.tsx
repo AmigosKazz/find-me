@@ -21,7 +21,7 @@ export default function FinalCta() {
               <div className="mt-10">
                 <Magnetic strength={0.4}>
                   <a
-                    href="#top"
+                    href="/#top"
                     className="inline-flex items-center gap-3 rounded-full bg-cream px-9 py-4.5 font-display text-lg font-bold text-ink transition-transform duration-300 hover:scale-105 active:scale-95"
                   >
                     Claim your Find-Me
