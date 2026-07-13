@@ -1,0 +1,38 @@
+# Local dev stack for find-me.
+# Usage:
+#   docker compose up -d          # start postgres
+#   docker compose down -v        # stop and wipe the postgres volume
+#   docker compose logs -f postgres
+#
+# Access:
+#   Postgres → localhost:5430  (user/pw/db = findme_app / findme_local_pw / findme)
+
+name: find-me
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: findme-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: findme
+      POSTGRES_USER: findme_app
+      POSTGRES_PASSWORD: findme_local_pw
+    ports:
+      - "5430:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U findme_app -d findme"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - findme
+
+networks:
+  findme:
+    driver: bridge
+
+volumes:
+  postgres_data:

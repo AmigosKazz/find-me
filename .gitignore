@@ -6,3 +6,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.iml
+
+# direnv / local env
+.envrc
+!.envrc.example
