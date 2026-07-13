@@ -2,7 +2,6 @@
 # find-me - Backend Environment Variables
 # ===========================================
 # Copy this to .envrc and run: direnv allow
-# NEVER commit .envrc to git with real secrets!
 
 # --- Database ---
 export DATABASE_URL=jdbc:postgresql://localhost:5430/findme
@@ -11,6 +10,9 @@ export POSTGRES_PASSWORD=findme_local_pw
 
 # --- CORS ---
 export CORS_ALLOWED_ORIGINS=http://localhost:3000
+
+# --- JWT (min 32 chars for HS256) ---
+export JWT_SECRET=change-me-to-a-random-64-char-string-please-do-not-ship
 
 # --- Spring Profile ---
 export SPRING_PROFILES_ACTIVE=local

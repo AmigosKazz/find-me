@@ -1,0 +1,16 @@
+package mg.findme.findmebackend.model.dto;
+
+import java.util.UUID;
+import mg.findme.findmebackend.model.enums.Role;
+
+public record AuthResponse(
+        String token,
+        UserInfo user
+) {
+    public record UserInfo(
+            UUID id,
+            String email,
+            String username,
+            Role role
+    ) { }
+}
