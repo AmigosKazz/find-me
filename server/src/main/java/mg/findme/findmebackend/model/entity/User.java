@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -27,7 +28,8 @@ public class User extends BaseEntity {
     @Column(nullable = false, unique = true)
     private String username;
 
-    @Column(nullable = false)
+    // Nullable: users who sign in only via Google never set a local password.
+    @Column
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -38,4 +40,17 @@ public class User extends BaseEntity {
     @Builder.Default
     @Column(nullable = false)
     private boolean banned = false;
+
+    @Builder.Default
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
+    @Column(name = "verification_code")
+    private String verificationCode;
+
+    @Column(name = "verification_code_expires_at")
+    private Instant verificationCodeExpiresAt;
+
+    @Column(name = "google_sub", unique = true)
+    private String googleSub;
 }

@@ -2,8 +2,11 @@ package mg.findme.findmebackend.controller;
 
 import jakarta.validation.Valid;
 import mg.findme.findmebackend.model.dto.AuthResponse;
+import mg.findme.findmebackend.model.dto.GoogleLoginRequest;
 import mg.findme.findmebackend.model.dto.LoginRequest;
 import mg.findme.findmebackend.model.dto.RegisterRequest;
+import mg.findme.findmebackend.model.dto.ResendVerificationRequest;
+import mg.findme.findmebackend.model.dto.VerifyEmailRequest;
 import mg.findme.findmebackend.security.CustomUserDetails;
 import mg.findme.findmebackend.service.AuthService;
 import org.springframework.http.HttpStatus;
@@ -34,6 +37,22 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/verify-email")
+    public AuthResponse verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        return authService.verifyEmail(request);
+    }
+
+    @PostMapping("/resend-verification")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+        authService.resendVerification(request);
+    }
+
+    @PostMapping("/google")
+    public AuthResponse loginWithGoogle(@Valid @RequestBody GoogleLoginRequest request) {
+        return authService.loginWithGoogle(request);
     }
 
     @GetMapping("/me")

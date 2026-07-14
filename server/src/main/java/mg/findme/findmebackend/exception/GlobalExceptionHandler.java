@@ -36,6 +36,24 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(401, "Invalid credentials", Instant.now());
     }
 
+    @ExceptionHandler(EmailNotVerifiedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse handleEmailNotVerified(EmailNotVerifiedException ex) {
+        return new ErrorResponse(403, ex.getMessage(), Instant.now());
+    }
+
+    @ExceptionHandler(InvalidVerificationCodeException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidCode(InvalidVerificationCodeException ex) {
+        return new ErrorResponse(400, ex.getMessage(), Instant.now());
+    }
+
+    @ExceptionHandler(InvalidGoogleTokenException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse handleInvalidGoogle(InvalidGoogleTokenException ex) {
+        return new ErrorResponse(401, ex.getMessage(), Instant.now());
+    }
+
     @ExceptionHandler(LockedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse handleLocked(LockedException ex) {
