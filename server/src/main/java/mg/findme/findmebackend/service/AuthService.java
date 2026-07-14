@@ -10,13 +10,16 @@ import java.util.Optional;
 import mg.findme.findmebackend.exception.EmailAlreadyExistsException;
 import mg.findme.findmebackend.exception.EmailNotVerifiedException;
 import mg.findme.findmebackend.exception.InvalidGoogleTokenException;
+import mg.findme.findmebackend.exception.InvalidResetCodeException;
 import mg.findme.findmebackend.exception.InvalidVerificationCodeException;
 import mg.findme.findmebackend.exception.UsernameAlreadyExistsException;
 import mg.findme.findmebackend.model.dto.AuthResponse;
+import mg.findme.findmebackend.model.dto.ForgotPasswordRequest;
 import mg.findme.findmebackend.model.dto.GoogleLoginRequest;
 import mg.findme.findmebackend.model.dto.LoginRequest;
 import mg.findme.findmebackend.model.dto.RegisterRequest;
 import mg.findme.findmebackend.model.dto.ResendVerificationRequest;
+import mg.findme.findmebackend.model.dto.ResetPasswordRequest;
 import mg.findme.findmebackend.model.dto.VerifyEmailRequest;
 import mg.findme.findmebackend.model.entity.User;
 import mg.findme.findmebackend.model.enums.Role;
@@ -137,6 +140,48 @@ public class AuthService {
         user.setVerificationCodeExpiresAt(Instant.now().plus(CODE_TTL));
 
         emailService.sendVerificationCode(user, code);
+    }
+
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+        Optional<User> maybeUser = userRepository.findByEmail(request.email().toLowerCase());
+        if (maybeUser.isEmpty()) return;
+        User user = maybeUser.get();
+
+        // Users who only signed up via Google have no local password to reset.
+        if (user.getPassword() == null) return;
+
+        String code = VerificationCodeGenerator.sixDigitCode();
+        user.setResetCode(code);
+        user.setResetCodeExpiresAt(Instant.now().plus(CODE_TTL));
+
+        emailService.sendPasswordResetCode(user, code);
+    }
+
+    @Transactional
+    public AuthResponse resetPassword(ResetPasswordRequest request) {
+        User user = userRepository.findByEmail(request.email().toLowerCase())
+                .orElseThrow(InvalidResetCodeException::new);
+
+        Instant expiresAt = user.getResetCodeExpiresAt();
+        String storedCode = user.getResetCode();
+        if (storedCode == null || expiresAt == null
+                || expiresAt.isBefore(Instant.now())
+                || !storedCode.equals(request.code())) {
+            throw new InvalidResetCodeException();
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.setResetCode(null);
+        user.setResetCodeExpiresAt(null);
+        // Setting a password implicitly verifies ownership of the email.
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            user.setVerificationCode(null);
+            user.setVerificationCodeExpiresAt(null);
+        }
+
+        return toAuthResponse(jwtService.generateToken(new CustomUserDetails(user)), user);
     }
 
     @Transactional

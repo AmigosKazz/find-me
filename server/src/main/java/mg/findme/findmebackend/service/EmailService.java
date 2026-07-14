@@ -39,17 +39,26 @@ public class EmailService {
 
     @Async
     public void sendVerificationCode(User user, String code) {
+        sendCodeEmail(user, code, "email/verify-email", "Your find-me verification code");
+    }
+
+    @Async
+    public void sendPasswordResetCode(User user, String code) {
+        sendCodeEmail(user, code, "email/reset-password", "Reset your find-me password");
+    }
+
+    private void sendCodeEmail(User user, String code, String template, String subject) {
         try {
             Context context = new Context(Locale.ENGLISH);
             context.setVariable("username", user.getUsername());
             context.setVariable("code", code);
             context.setVariable("year", Year.now().getValue());
 
-            String html = templateEngine.process("email/verify-email", context);
-            sendHtml(user.getEmail(), "Your find-me verification code", html);
-            log.info("Verification code sent to {}", user.getEmail());
+            String html = templateEngine.process(template, context);
+            sendHtml(user.getEmail(), subject, html);
+            log.info("Email '{}' sent to {}", subject, user.getEmail());
         } catch (MessagingException | MailException | UnsupportedEncodingException ex) {
-            log.error("Failed to send verification email to {}: {}", user.getEmail(), ex.getMessage(), ex);
+            log.error("Failed to send '{}' to {}: {}", subject, user.getEmail(), ex.getMessage(), ex);
         }
     }
 

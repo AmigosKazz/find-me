@@ -48,6 +48,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(400, ex.getMessage(), Instant.now());
     }
 
+    @ExceptionHandler(InvalidResetCodeException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidReset(InvalidResetCodeException ex) {
+        return new ErrorResponse(400, ex.getMessage(), Instant.now());
+    }
+
     @ExceptionHandler(InvalidGoogleTokenException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorResponse handleInvalidGoogle(InvalidGoogleTokenException ex) {

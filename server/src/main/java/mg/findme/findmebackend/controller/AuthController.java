@@ -2,10 +2,12 @@ package mg.findme.findmebackend.controller;
 
 import jakarta.validation.Valid;
 import mg.findme.findmebackend.model.dto.AuthResponse;
+import mg.findme.findmebackend.model.dto.ForgotPasswordRequest;
 import mg.findme.findmebackend.model.dto.GoogleLoginRequest;
 import mg.findme.findmebackend.model.dto.LoginRequest;
 import mg.findme.findmebackend.model.dto.RegisterRequest;
 import mg.findme.findmebackend.model.dto.ResendVerificationRequest;
+import mg.findme.findmebackend.model.dto.ResetPasswordRequest;
 import mg.findme.findmebackend.model.dto.VerifyEmailRequest;
 import mg.findme.findmebackend.security.CustomUserDetails;
 import mg.findme.findmebackend.service.AuthService;
@@ -48,6 +50,17 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
         authService.resendVerification(request);
+    }
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        authService.forgotPassword(request);
+    }
+
+    @PostMapping("/reset-password")
+    public AuthResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        return authService.resetPassword(request);
     }
 
     @PostMapping("/google")

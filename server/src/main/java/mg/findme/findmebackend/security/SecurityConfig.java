@@ -45,6 +45,8 @@ public class SecurityConfig {
                                 "/auth/login",
                                 "/auth/verify-email",
                                 "/auth/resend-verification",
+                                "/auth/forgot-password",
+                                "/auth/reset-password",
                                 "/auth/google"
                         ).permitAll()
                         .requestMatchers("/actuator/health").permitAll()

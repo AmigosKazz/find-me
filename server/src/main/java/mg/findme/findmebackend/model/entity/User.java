@@ -53,4 +53,10 @@ public class User extends BaseEntity {
 
     @Column(name = "google_sub", unique = true)
     private String googleSub;
+
+    @Column(name = "reset_code")
+    private String resetCode;
+
+    @Column(name = "reset_code_expires_at")
+    private java.time.Instant resetCodeExpiresAt;
 }
