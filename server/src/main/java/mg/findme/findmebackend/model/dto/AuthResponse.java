@@ -11,6 +11,8 @@ public record AuthResponse(
             UUID id,
             String email,
             String username,
-            Role role
+            Role role,
+            String displayName,
+            String bio
     ) { }
 }

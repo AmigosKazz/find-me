@@ -15,8 +15,10 @@ export CORS_ALLOWED_ORIGINS=http://localhost:3000
 export JWT_SECRET=change-me-to-a-random-64-char-string-please-do-not-ship
 
 # --- Mail (Gmail SMTP: create an App Password at myaccount.google.com/apppasswords) ---
+# IMPORTANT: paste the 16-char App Password WITHOUT spaces (Gmail shows it as
+# "xxxx xxxx xxxx xxxx" for readability but SMTP auth rejects the spaces).
 export MAIL_USERNAME=your-gmail@gmail.com
-export MAIL_PASSWORD=your-16-char-gmail-app-password
+export MAIL_PASSWORD=your16charapppassword
 export MAIL_FROM=noreply@find-me.io
 export MAIL_FROM_NAME=find-me
 

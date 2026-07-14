@@ -148,9 +148,6 @@ public class AuthService {
         if (maybeUser.isEmpty()) return;
         User user = maybeUser.get();
 
-        // Users who only signed up via Google have no local password to reset.
-        if (user.getPassword() == null) return;
-
         String code = VerificationCodeGenerator.sixDigitCode();
         user.setResetCode(code);
         user.setResetCodeExpiresAt(Instant.now().plus(CODE_TTL));
@@ -263,7 +260,14 @@ public class AuthService {
     private AuthResponse toAuthResponse(String token, User user) {
         return new AuthResponse(
                 token,
-                new AuthResponse.UserInfo(user.getId(), user.getEmail(), user.getUsername(), user.getRole())
+                new AuthResponse.UserInfo(
+                        user.getId(),
+                        user.getEmail(),
+                        user.getUsername(),
+                        user.getRole(),
+                        user.getDisplayName(),
+                        user.getBio()
+                )
         );
     }
 }

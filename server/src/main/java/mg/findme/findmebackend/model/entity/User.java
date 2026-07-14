@@ -59,4 +59,10 @@ public class User extends BaseEntity {
 
     @Column(name = "reset_code_expires_at")
     private java.time.Instant resetCodeExpiresAt;
+
+    @Column(name = "display_name", length = 30)
+    private String displayName;
+
+    @Column(length = 160)
+    private String bio;
 }
