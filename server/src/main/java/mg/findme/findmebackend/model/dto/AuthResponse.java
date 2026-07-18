@@ -13,6 +13,7 @@ public record AuthResponse(
             String username,
             Role role,
             String displayName,
-            String bio
+            String bio,
+            String avatarUrl
     ) { }
 }

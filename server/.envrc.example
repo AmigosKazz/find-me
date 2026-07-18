@@ -26,5 +26,16 @@ export MAIL_FROM_NAME=find-me
 # Authorized JS origins must include http://localhost:3000
 export GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 
+# --- Cloudflare R2 (S3-compatible) for profile photos ---
+# Account ID = visible in the Cloudflare dashboard URL or R2 overview page.
+# Create an R2 API token (Object Read & Write) for the access/secret keys.
+# Make the avatars bucket public (r2.dev) or bind a custom domain, then put that
+# public base URL below (NO trailing slash).
+export R2_ACCOUNT_ID=your-cloudflare-account-id
+export R2_ACCESS_KEY=your-r2-access-key
+export R2_SECRET_KEY=your-r2-secret-key
+export R2_BUCKET_AVATARS=findme-avatars
+export R2_PUBLIC_AVATARS_BASE_URL=https://pub-xxxxxxxx.r2.dev
+
 # --- Spring Profile ---
 export SPRING_PROFILES_ACTIVE=local

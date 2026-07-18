@@ -266,7 +266,8 @@ public class AuthService {
                         user.getUsername(),
                         user.getRole(),
                         user.getDisplayName(),
-                        user.getBio()
+                        user.getBio(),
+                        user.getAvatarUrl()
                 )
         );
     }

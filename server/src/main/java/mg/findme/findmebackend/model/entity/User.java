@@ -65,4 +65,7 @@ public class User extends BaseEntity {
 
     @Column(length = 160)
     private String bio;
+
+    @Column(name = "avatar_url", length = 1024)
+    private String avatarUrl;
 }

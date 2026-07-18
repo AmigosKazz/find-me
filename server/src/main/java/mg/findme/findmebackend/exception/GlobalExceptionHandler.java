@@ -60,6 +60,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(401, ex.getMessage(), Instant.now());
     }
 
+    @ExceptionHandler(InvalidUploadException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidUpload(InvalidUploadException ex) {
+        return new ErrorResponse(400, ex.getMessage(), Instant.now());
+    }
+
     @ExceptionHandler(LockedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse handleLocked(LockedException ex) {

@@ -19,10 +19,20 @@ app:
   oauth:
     google:
       client-id: ${GOOGLE_CLIENT_ID}
+  r2:
+    account-id: ${R2_ACCOUNT_ID:placeholder}
+    access-key: ${R2_ACCESS_KEY:placeholder}
+    secret-key: ${R2_SECRET_KEY:placeholder}
+    bucket-avatars: ${R2_BUCKET_AVATARS:findme-avatars}
+    public-avatars-base-url: ${R2_PUBLIC_AVATARS_BASE_URL:}
 
 spring:
   application:
     name: findme
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
