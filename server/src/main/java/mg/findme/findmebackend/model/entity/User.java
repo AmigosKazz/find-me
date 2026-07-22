@@ -13,6 +13,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import mg.findme.findmebackend.model.enums.ProfileType;
 import mg.findme.findmebackend.model.enums.Role;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -82,4 +83,14 @@ public class User extends BaseEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "jsonb")
     private ThemeConfig theme = new ThemeConfig(null, null, null, null, null, null, null, null);
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "profile_type", nullable = false)
+    private ProfileType profileType = ProfileType.CLASSIC;
+
+    @Builder.Default
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "template_data", nullable = false, columnDefinition = "jsonb")
+    private Map<String, Object> templateData = new LinkedHashMap<>();
 }

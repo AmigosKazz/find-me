@@ -1,5 +1,6 @@
 import { getToken } from "./auth";
 import type { ThemeConfig } from "./theme";
+import type { ProfileType, TemplateData } from "./templates";
 
 export type Socials = Record<string, string>;
 
@@ -13,6 +14,8 @@ export type UserInfo = {
   avatarUrl: string | null;
   socials: Socials;
   theme: ThemeConfig;
+  profileType: ProfileType;
+  templateData: TemplateData;
 };
 
 export type PublicLink = { title: string; url: string };
@@ -24,6 +27,8 @@ export type PublicProfile = {
   avatarUrl: string | null;
   socials: Socials;
   theme: ThemeConfig;
+  profileType: ProfileType;
+  templateData: TemplateData;
   links: PublicLink[];
 };
 
@@ -77,7 +82,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  register: (data: { email: string; username: string; password: string }) =>
+  register: (data: { email: string; username: string; password: string; profileType?: ProfileType }) =>
     request<AuthResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
@@ -126,6 +131,8 @@ export const api = {
     bio?: string | null;
     socials?: Socials;
     theme?: ThemeConfig;
+    profileType?: ProfileType;
+    templateData?: TemplateData;
   }) =>
     request<UserInfo>("/users/me", {
       method: "PATCH",

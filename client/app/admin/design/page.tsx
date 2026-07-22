@@ -14,6 +14,7 @@ import {
   type FontFamily,
   type ThemeConfig,
 } from "@/lib/theme";
+import { TEMPLATES, type ProfileType } from "@/lib/templates";
 
 const SHAPES: { id: ButtonShape; label: string }[] = [
   { id: "rounded", label: "Rounded" },
@@ -35,13 +36,16 @@ const FONTS: { id: FontFamily; label: string }[] = [
 export default function DesignPage() {
   const { user, setUser } = useAdmin();
   const [theme, setTheme] = useState<ThemeConfig>(user.theme ?? {});
+  const [profileType, setProfileType] = useState<ProfileType>(user.profileType ?? "classic");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   const t = useMemo(() => resolveTheme(theme), [theme]);
   const preset = getPreset(theme.preset);
-  const dirty = JSON.stringify(theme) !== JSON.stringify(user.theme ?? {});
+  const dirty =
+    JSON.stringify(theme) !== JSON.stringify(user.theme ?? {}) ||
+    profileType !== (user.profileType ?? "classic");
 
   function patch(next: Partial<ThemeConfig>) {
     setTheme((prev) => ({ ...prev, ...next }));
@@ -57,7 +61,7 @@ export default function DesignPage() {
     setSaving(true);
     setError(null);
     try {
-      const updated = await api.updateProfile({ theme });
+      const updated = await api.updateProfile({ theme, profileType });
       setUser(updated);
       setSaved(true);
     } catch (err) {
@@ -97,6 +101,56 @@ export default function DesignPage() {
         </div>
 
         {error && <p role="alert" className="mb-4 text-xs font-semibold text-coral">{error}</p>}
+
+        {/* Page template */}
+        <Section title="Page template">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {TEMPLATES.map((tpl) => {
+              const selected = profileType === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => {
+                    setProfileType(tpl.id);
+                    setSaved(false);
+                  }}
+                  aria-pressed={selected}
+                  className={`overflow-hidden rounded-2xl border-2 text-left transition-all ${
+                    selected ? "border-ink shadow-card" : "border-transparent hover:border-ink/15"
+                  }`}
+                >
+                  <div
+                    className="grid h-14 w-full place-items-center text-lg text-white/90"
+                    style={{ background: tpl.swatch }}
+                  >
+                    <span aria-hidden>{tpl.icon}</span>
+                  </div>
+                  <div className="px-3 py-2">
+                    <p className="text-xs font-bold text-ink">{tpl.label}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-ink-soft">
+                      {tpl.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          {profileType !== "classic" && (
+            <p className="mt-3 rounded-xl bg-sun/20 px-4 py-2.5 text-xs font-medium leading-relaxed text-ink">
+              The live preview below shows the Classic layout. Save, then open{" "}
+              <a
+                href={`/${user.username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold underline decoration-coral decoration-2 underline-offset-2"
+              >
+                your public page
+              </a>{" "}
+              to see the {TEMPLATES.find((x) => x.id === profileType)?.label} template.
+            </p>
+          )}
+        </Section>
 
         {/* Presets */}
         <Section title="Theme">

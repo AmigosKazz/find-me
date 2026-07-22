@@ -3,6 +3,7 @@ package mg.findme.findmebackend.model.dto;
 import java.util.Map;
 import java.util.UUID;
 import mg.findme.findmebackend.model.entity.ThemeConfig;
+import mg.findme.findmebackend.model.enums.ProfileType;
 import mg.findme.findmebackend.model.enums.Role;
 
 public record AuthResponse(
@@ -18,6 +19,8 @@ public record AuthResponse(
             String bio,
             String avatarUrl,
             Map<String, String> socials,
-            ThemeConfig theme
+            ThemeConfig theme,
+            ProfileType profileType,
+            Map<String, Object> templateData
     ) { }
 }

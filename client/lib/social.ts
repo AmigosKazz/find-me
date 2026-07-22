@@ -1,6 +1,17 @@
 import type { ReactNode } from "react";
 
-export type NetworkId = "instagram" | "tiktok" | "whatsapp" | "email";
+export type NetworkId =
+  | "instagram"
+  | "tiktok"
+  | "whatsapp"
+  | "email"
+  | "github"
+  | "linkedin"
+  | "x"
+  | "youtube"
+  | "behance"
+  | "dribbble"
+  | "facebook";
 
 export type SocialLinks = Partial<Record<NetworkId, string>>;
 

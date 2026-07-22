@@ -5,6 +5,7 @@ import java.util.Map;
 import mg.findme.findmebackend.model.entity.Link;
 import mg.findme.findmebackend.model.entity.ThemeConfig;
 import mg.findme.findmebackend.model.entity.User;
+import mg.findme.findmebackend.model.enums.ProfileType;
 
 public record PublicProfileResponse(
         String username,
@@ -13,6 +14,8 @@ public record PublicProfileResponse(
         String avatarUrl,
         Map<String, String> socials,
         ThemeConfig theme,
+        ProfileType profileType,
+        Map<String, Object> templateData,
         List<PublicLink> links
 ) {
     public record PublicLink(String title, String url) {
@@ -29,6 +32,8 @@ public record PublicProfileResponse(
                 user.getAvatarUrl(),
                 user.getSocials(),
                 user.getTheme(),
+                user.getProfileType(),
+                user.getTemplateData(),
                 links.stream().map(PublicLink::from).toList()
         );
     }

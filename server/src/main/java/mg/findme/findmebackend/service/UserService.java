@@ -55,6 +55,12 @@ public class UserService {
         if (request.theme() != null) {
             managed.setTheme(request.theme());
         }
+        if (request.profileType() != null) {
+            managed.setProfileType(request.profileType());
+        }
+        if (request.templateData() != null) {
+            managed.setTemplateData(request.templateData());
+        }
         return toUserInfo(managed);
     }
 
@@ -109,7 +115,9 @@ public class UserService {
                 user.getBio(),
                 user.getAvatarUrl(),
                 user.getSocials(),
-                user.getTheme()
+                user.getTheme(),
+                user.getProfileType(),
+                user.getTemplateData()
         );
     }
 }
