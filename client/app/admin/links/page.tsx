@@ -7,6 +7,7 @@ import LinkCard from "@/components/admin/LinkCard";
 import SocialIconModal from "@/components/admin/SocialIconModal";
 import SocialIconsRow from "@/components/admin/SocialIconsRow";
 import TitleBioModal from "@/components/admin/TitleBioModal";
+import PhonePreview from "@/components/admin/design/PhonePreview";
 import { useAdmin } from "../AdminContext";
 import { api, type LinkItem } from "@/lib/api";
 import type { NetworkConfig } from "@/lib/social";
@@ -71,8 +72,14 @@ export default function LinksPage() {
   const title = user.displayName || `@${user.username}`;
   const initial = (user.displayName || user.username).charAt(0).toUpperCase();
 
+  const previewLinks = links
+    .filter((l) => l.active)
+    .map((l) => ({ title: l.title, url: l.url }));
+
   return (
-    <div className="flex flex-1 flex-col items-center gap-8 px-8 py-12">
+    <div className="flex h-full flex-col lg:flex-row lg:overflow-hidden">
+      {/* Left: profile + links editor (scrolls) */}
+      <div className="flex flex-1 flex-col items-center gap-8 overflow-y-auto px-8 py-12">
       <div className="w-full max-w-xl">
         <div className="flex items-start gap-5">
           <button
@@ -160,6 +167,19 @@ export default function LinksPage() {
           </p>
         </div>
       )}
+      </div>
+
+      {/* Right: live preview — stays pinned while the left scrolls */}
+      <div className="hidden shrink-0 border-l border-ink/10 bg-cream-2/40 lg:flex lg:w-[460px]">
+        <div className="flex h-full w-full items-center justify-center px-6 py-8">
+          <PhonePreview
+            user={user}
+            theme={user.theme}
+            profileType={user.profileType}
+            links={previewLinks}
+          />
+        </div>
+      </div>
 
       <AddLinkModal
         open={addLinkOpen}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { PublicProfile, UserInfo } from "@/lib/api";
+import type { PublicLink, PublicProfile, UserInfo } from "@/lib/api";
 import type { ProfileType } from "@/lib/templates";
 import type { ThemeConfig } from "@/lib/theme";
 import ProfileTemplate from "@/components/profile";
@@ -23,10 +23,12 @@ export default function PhonePreview({
   user,
   theme,
   profileType,
+  links,
 }: {
   user: UserInfo;
   theme: ThemeConfig;
   profileType: ProfileType;
+  links?: PublicLink[];
 }) {
   // Synthesize the public profile the templates expect from the live edits.
   const profile = useMemo<PublicProfile>(
@@ -39,9 +41,9 @@ export default function PhonePreview({
       theme,
       profileType,
       templateData: user.templateData,
-      links: SAMPLE_LINKS,
+      links: links ?? SAMPLE_LINKS,
     }),
-    [user, theme, profileType],
+    [user, theme, profileType, links],
   );
 
   return (

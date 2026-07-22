@@ -87,9 +87,9 @@ export default function LinkCard({ link, onEdit, onChanged, onDeleted }: Props) 
         role="switch"
         aria-checked={link.active}
         aria-label={link.active ? "Deactivate link" : "Activate link"}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40 ${link.active ? "bg-mint" : "bg-ink/15"}`}
+        className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 transition-colors disabled:opacity-40 ${link.active ? "bg-mint" : "bg-ink/15"}`}
       >
-        <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform ${link.active ? "translate-x-5" : "translate-x-0.5"}`} />
+        <span className={`size-5 rounded-full bg-white shadow transition-transform ${link.active ? "translate-x-5" : "translate-x-0"}`} />
       </button>
     </div>
   );
