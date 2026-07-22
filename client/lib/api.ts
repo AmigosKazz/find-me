@@ -1,0 +1,137 @@
+import { getToken } from "./auth";
+
+export type UserInfo = {
+  id: string;
+  email: string;
+  username: string;
+  role: "USER" | "ADMIN";
+  displayName: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+};
+
+export type AuthResponse = {
+  token: string | null;
+  user: UserInfo;
+};
+
+export type ApiErrorBody = {
+  status?: number;
+  message?: string;
+  errors?: Record<string, string>;
+};
+
+export class ApiError extends Error {
+  status: number;
+  body: ApiErrorBody;
+
+  constructor(status: number, body: ApiErrorBody) {
+    super(body.message || `HTTP ${status}`);
+    this.status = status;
+    this.body = body;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const headers = new Headers(init.headers);
+  const isFormData = init.body instanceof FormData;
+  if (init.body && !isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const res = await fetch(`/api${path}`, { ...init, headers });
+
+  if (!res.ok) {
+    let body: ApiErrorBody = {};
+    try {
+      body = await res.json();
+    } catch {
+      // no JSON body
+    }
+    throw new ApiError(res.status, body);
+  }
+
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  register: (data: { email: string; username: string; password: string }) =>
+    request<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  login: (data: { emailOrUsername: string; password: string }) =>
+    request<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  verifyEmail: (data: { email: string; code: string }) =>
+    request<AuthResponse>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  resendVerification: (data: { email: string }) =>
+    request<void>("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  loginWithGoogle: (data: { idToken: string }) =>
+    request<AuthResponse>("/auth/google", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  forgotPassword: (data: { email: string }) =>
+    request<void>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  resetPassword: (data: { email: string; code: string; newPassword: string }) =>
+    request<AuthResponse>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  me: () => request<AuthResponse>("/auth/me"),
+
+  updateProfile: (data: { displayName?: string | null; bio?: string | null }) =>
+    request<UserInfo>("/users/me", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  uploadAvatar: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<UserInfo>("/users/me/avatar", { method: "POST", body: form });
+  },
+
+  removeAvatar: () => request<UserInfo>("/users/me/avatar", { method: "DELETE" }),
+
+  links: {
+    list: () => request<LinkItem[]>("/links"),
+    create: (data: { title: string; url: string }) =>
+      request<LinkItem>("/links", { method: "POST", body: JSON.stringify(data) }),
+    update: (id: string, data: { title?: string; url?: string; active?: boolean }) =>
+      request<LinkItem>(`/links/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    remove: (id: string) => request<void>(`/links/${id}`, { method: "DELETE" }),
+  },
+};
+
+export type LinkItem = {
+  id: string;
+  title: string;
+  url: string;
+  position: number;
+  active: boolean;
+};

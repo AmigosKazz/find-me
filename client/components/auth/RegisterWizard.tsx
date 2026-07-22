@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import Magnetic from "@/components/ui/Magnetic";
 import Mark from "@/components/ui/Mark";
+import PasswordField from "@/components/auth/PasswordField";
 import SocialButtons from "@/components/auth/SocialButtons";
+import { api, ApiError } from "@/lib/api";
+import { setToken } from "@/lib/auth";
 
 const field =
   "peer h-14 w-full rounded-2xl border border-ink/12 bg-white/70 px-4 pt-4 text-sm font-medium outline-none transition-all duration-200 placeholder:text-transparent focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/5";
@@ -15,6 +19,7 @@ const primaryBtn =
 
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const usernameOk = (v: string) => /^[a-z0-9._-]{3,30}$/.test(v);
+const passwordOk = (v: string) => v.length >= 8;
 
 function BackButton({ onClick }: { onClick: () => void }) {
   return (
@@ -32,13 +37,19 @@ function BackButton({ onClick }: { onClick: () => void }) {
 }
 
 export default function RegisterWizard() {
-  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const router = useRouter();
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState<string[]>(Array(6).fill(""));
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
 
   const codeFull = code.every((d) => d !== "");
+  const codeString = code.join("");
 
   const onCodeChange = (i: number, raw: string) => {
     const d = raw.replace(/\D/g, "").slice(-1);
@@ -66,7 +77,51 @@ export default function RegisterWizard() {
     boxes.current[Math.min(digits.length, 5)]?.focus();
   };
 
-  /* STEP 1 — email only */
+  async function onPasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!passwordOk(password)) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      await api.register({ email, username, password });
+      setStep(3);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.body.message || "Registration failed" : "Network error");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function onVerifySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!codeFull) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await api.verifyEmail({ email, code: codeString });
+      if (res.token) setToken(res.token);
+      router.push("/admin");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.body.message || "Verification failed" : "Network error");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function onResend() {
+    setError(null);
+    setResendMsg(null);
+    try {
+      await api.resendVerification({ email });
+      setResendMsg("New code sent — check your inbox.");
+      setCode(Array(6).fill(""));
+      boxes.current[0]?.focus();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.body.message || "Could not resend code" : "Network error");
+    }
+  }
+
+  /* STEP 1 — email */
   if (step === 0) {
     return (
       <div>
@@ -123,7 +178,7 @@ export default function RegisterWizard() {
     );
   }
 
-  /* STEP 2 — choose username */
+  /* STEP 2 — username */
   if (step === 1) {
     return (
       <div>
@@ -172,22 +227,66 @@ export default function RegisterWizard() {
     );
   }
 
-  /* STEP 3 — verify code */
+  /* STEP 3 — password */
+  if (step === 2) {
+    return (
+      <div>
+        <BackButton onClick={() => setStep(1)} />
+        <div className="mb-8">
+          <h1 className="font-hero text-[clamp(2.4rem,5vw,3.4rem)] font-normal leading-[1.02] tracking-tight">
+            Secure your <Mark bg="bg-primary shadow-primary/60">page</Mark>.
+          </h1>
+          <p className="mt-3 text-base text-ink-soft">
+            Pick a strong password — at least 8 characters.
+          </p>
+        </div>
+
+        <form onSubmit={onPasswordSubmit} className="flex flex-col gap-3">
+          <PasswordField
+            id="password"
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            autoFocus
+          />
+
+          {error && (
+            <p role="alert" className="px-1 text-xs font-semibold text-coral">{error}</p>
+          )}
+
+          <Magnetic strength={0.2} className="mt-1 block w-full">
+            <button type="submit" disabled={!passwordOk(password) || submitting} className={primaryBtn}>
+              {submitting ? "Sending code…" : "Continue"}
+              <span className="transition-transform duration-300 group-enabled:group-hover:translate-x-1" aria-hidden>→</span>
+            </button>
+          </Magnetic>
+
+          <p className="px-1 text-xs leading-relaxed text-ink-soft">
+            By creating an account you agree to our{" "}
+            <a href="#" className="font-semibold text-ink underline underline-offset-2">Terms</a> and{" "}
+            <a href="#" className="font-semibold text-ink underline underline-offset-2">Privacy Notice</a>.
+          </p>
+        </form>
+      </div>
+    );
+  }
+
+  /* STEP 4 — verify code */
   return (
     <div>
-      <BackButton onClick={() => setStep(1)} />
+      <BackButton onClick={() => setStep(2)} />
       <div className="mb-8">
         <h1 className="font-hero text-[clamp(2.4rem,5vw,3.4rem)] font-normal leading-[1.02] tracking-tight">
           Check your <Mark bg="bg-mint shadow-mint/60" text="text-ink">inbox</Mark>.
         </h1>
         <p className="mt-3 text-base text-ink-soft">
-          We sent a temporary 6-digit code to{" "}
-          <span className="font-semibold text-ink">{email}</span>.
+          We sent a 6-digit code to <span className="font-semibold text-ink">{email}</span>.
+          It expires in 15 minutes.
         </p>
       </div>
 
-      {/* Verification is handled by the separate backend — wired later. */}
-      <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">
+      <form onSubmit={onVerifySubmit} className="flex flex-col gap-4">
         <div className="flex justify-between gap-2">
           {code.map((d, i) => (
             <input
@@ -206,15 +305,22 @@ export default function RegisterWizard() {
           ))}
         </div>
 
+        {error && (
+          <p role="alert" className="px-1 text-xs font-semibold text-coral">{error}</p>
+        )}
+        {resendMsg && !error && (
+          <p className="px-1 text-xs font-semibold text-ink-soft">{resendMsg}</p>
+        )}
+
         <Magnetic strength={0.2} className="mt-1 block w-full">
-          <button type="submit" disabled={!codeFull} className={primaryBtn}>
-            Submit
+          <button type="submit" disabled={!codeFull || submitting} className={primaryBtn}>
+            {submitting ? "Verifying…" : "Submit"}
           </button>
         </Magnetic>
 
         <button
           type="button"
-          onClick={() => setCode(Array(6).fill(""))}
+          onClick={onResend}
           className="mx-auto text-sm font-bold text-ink transition-colors hover:text-coral"
         >
           Resend code
