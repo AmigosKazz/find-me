@@ -92,6 +92,14 @@ function FacebookIcon() {
   );
 }
 
+function SnapchatIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 2c2.6 0 4.3 1.9 4.4 4.6.03.7 0 1.4-.03 2 .3.2.7.3 1.1.2.3-.1.6-.2.9-.2.5 0 1 .3 1 .8 0 .6-.7.9-1.3 1.1-.4.15-.9.3-1 .6-.1.3.1.7.3 1 .7 1.2 1.9 2.1 3.2 2.5.3.1.5.3.5.6 0 .5-.9.9-2.4 1.1-.1.3-.2.7-.3 1-.1.3-.3.4-.6.4-.4 0-.9-.2-1.6-.2-.9 0-1.3.1-2 .6-.8.6-1.6 1.2-3 1.2s-2.2-.6-3-1.2c-.7-.5-1.1-.6-2-.6-.7 0-1.2.2-1.6.2-.3 0-.5-.1-.6-.4-.1-.3-.2-.7-.3-1C3.9 18.4 3 18 3 17.5c0-.3.2-.5.5-.6 1.3-.4 2.5-1.3 3.2-2.5.2-.3.4-.7.3-1-.1-.3-.6-.45-1-.6C5.4 12.6 4.7 12.3 4.7 11.7c0-.5.5-.8 1-.8.3 0 .6.1.9.2.4.1.8 0 1.1-.2-.03-.6-.06-1.3-.03-2C7.7 3.9 9.4 2 12 2Z" />
+    </svg>
+  );
+}
+
 export const NETWORKS: NetworkConfig[] = [
   {
     id: "instagram",
@@ -110,6 +118,15 @@ export const NETWORKS: NetworkConfig[] = [
     type: "text",
     render: (v) => `https://tiktok.com/@${v.replace(/^@/, "")}`,
     icon: <TikTokIcon />,
+  },
+  {
+    id: "snapchat",
+    label: "Snapchat",
+    inputLabel: "Enter Snapchat Username",
+    example: "yourusername",
+    type: "text",
+    render: (v) => `https://snapchat.com/add/${v.replace(/^@/, "")}`,
+    icon: <SnapchatIcon />,
   },
   {
     id: "whatsapp",
@@ -193,3 +210,6 @@ export const NETWORKS: NetworkConfig[] = [
     icon: <FacebookIcon />,
   },
 ];
+
+/** The five networks surfaced by default in the admin social row. */
+export const POPULAR_IDS = ["instagram", "snapchat", "facebook", "whatsapp", "email"];

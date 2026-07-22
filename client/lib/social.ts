@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 export type NetworkId =
   | "instagram"
   | "tiktok"
+  | "snapchat"
   | "whatsapp"
   | "email"
   | "github"
