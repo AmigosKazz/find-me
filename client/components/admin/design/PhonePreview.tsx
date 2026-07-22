@@ -53,10 +53,9 @@ export default function PhonePreview({
       <div className="relative bg-ink/90">
         <div className="absolute left-1/2 top-1.5 h-1 w-16 -translate-x-1/2 rounded-full bg-white/30" />
       </div>
-      {/* screen: the real template rendered at a virtual phone width, scaled down */}
       <div style={{ height: SCREEN_H, overflow: "hidden" }}>
         <div
-          className="overflow-y-auto [&_main>div]:!min-h-full [&_main]:!min-h-full"
+          className="flex flex-col overflow-y-auto [&_main>div]:!flex-1 [&_main>div]:!min-h-full [&_main]:!flex [&_main]:!flex-1 [&_main]:!flex-col [&_main]:!min-h-full"
           style={{
             width: VIRTUAL_W,
             height: SCREEN_H / SCALE,
