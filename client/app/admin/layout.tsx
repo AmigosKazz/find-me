@@ -123,8 +123,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <AdminContext.Provider value={{ user, setUser, headerActions, setHeaderActions }}>
-      <div className="grid min-h-screen grid-cols-[260px_1fr] bg-cream text-ink">
-        <aside className="flex flex-col border-r border-ink/10 bg-white">
+      <div className="grid h-screen grid-cols-[260px_1fr] overflow-hidden bg-cream text-ink">
+        <aside className="flex h-screen flex-col overflow-y-auto border-r border-ink/10 bg-white">
           <div className="flex items-center justify-between gap-2 px-3 py-4">
             <ProfileMenu user={user} avatar={user.avatarUrl} onSignOut={onSignOut} />
             <button
@@ -164,8 +164,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </nav>
         </aside>
 
-        <main className="flex flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-ink/10 bg-white px-8 py-4">
+        <main className="flex min-h-0 flex-col overflow-hidden">
+          <header className="flex shrink-0 items-center justify-between gap-4 border-b border-ink/10 bg-white px-8 py-4">
             <h1 className="shrink-0 font-display text-xl font-bold">{title}</h1>
             <div className="flex items-center gap-3">
               {headerActions}
@@ -173,7 +173,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </div>
           </header>
 
-          {children}
+          <div className="flex-1 overflow-y-auto">{children}</div>
         </main>
       </div>
 

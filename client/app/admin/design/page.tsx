@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import Link from "next/link";
 import { useAdmin } from "../AdminContext";
 import { api, ApiError } from "@/lib/api";
-import { type ThemeConfig } from "@/lib/theme";
-import { TEMPLATES, type ProfileType } from "@/lib/templates";
+import { getPreset, type ThemeConfig } from "@/lib/theme";
+import { getFont } from "@/lib/fonts";
+import { TEMPLATES, getTemplate, type ProfileType } from "@/lib/templates";
 import PhonePreview from "@/components/admin/design/PhonePreview";
 import {
   ButtonsPanel,
@@ -16,17 +17,50 @@ import {
   WallpaperPanel,
 } from "@/components/admin/design/panels";
 
-type SectionId = "theme" | "wallpaper" | "buttons" | "text" | "colors" | "footer";
+type SectionId = "template" | "theme" | "wallpaper" | "buttons" | "text" | "colors" | "footer";
+type View = "menu" | SectionId;
 type Snapshot = { theme: ThemeConfig; profileType: ProfileType };
 
-const SECTIONS: { id: SectionId; label: string; icon: ReactNode }[] = [
-  { id: "theme", label: "Theme", icon: <IconTheme /> },
-  { id: "wallpaper", label: "Wallpaper", icon: <IconWallpaper /> },
-  { id: "buttons", label: "Buttons", icon: <IconButtons /> },
-  { id: "text", label: "Text", icon: <IconText /> },
-  { id: "colors", label: "Colors", icon: <IconColors /> },
-  { id: "footer", label: "Footer", icon: <IconFooter /> },
+type MenuItem = { id: SectionId; label: string; icon: ReactNode; subtitle: (s: Snapshot) => string };
+
+const GROUPS: { heading: string; items: MenuItem[] }[] = [
+  {
+    heading: "Layout",
+    items: [
+      {
+        id: "template",
+        label: "Page template",
+        icon: <IconLayout />,
+        subtitle: (s) => getTemplate(s.profileType).label,
+      },
+    ],
+  },
+  {
+    heading: "Customize",
+    items: [
+      { id: "theme", label: "Themes", icon: <IconTheme />, subtitle: (s) => getPreset(s.theme.preset).label },
+      { id: "wallpaper", label: "Wallpaper", icon: <IconWallpaper />, subtitle: (s) => cap(s.theme.backgroundType ?? getPreset(s.theme.preset).backgroundType) },
+      { id: "buttons", label: "Buttons", icon: <IconButtons />, subtitle: (s) => cap(s.theme.buttonStyle ?? getPreset(s.theme.preset).buttonStyle) },
+      { id: "text", label: "Text", icon: <IconText />, subtitle: (s) => getFont(s.theme.pageFont ?? getPreset(s.theme.preset).pageFont).label },
+      { id: "colors", label: "Colors", icon: <IconColors />, subtitle: () => "Background, buttons, text…" },
+      { id: "footer", label: "Footer", icon: <IconFooter />, subtitle: (s) => (s.theme.hideBadge ? "Badge hidden" : "Badge visible") },
+    ],
+  },
 ];
+
+const TITLES: Record<SectionId, string> = {
+  template: "Page template",
+  theme: "Themes",
+  wallpaper: "Wallpaper",
+  buttons: "Buttons",
+  text: "Text",
+  colors: "Colors",
+  footer: "Footer",
+};
+
+function cap(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
 
 export default function DesignPage() {
   const { user, setUser, setHeaderActions } = useAdmin();
@@ -40,7 +74,7 @@ export default function DesignPage() {
   const [future, setFuture] = useState<Snapshot[]>([]);
   const [savedSnap, setSavedSnap] = useState<Snapshot>(initial);
 
-  const [section, setSection] = useState<SectionId>("theme");
+  const [view, setView] = useState<View>("menu");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,8 +90,7 @@ export default function DesignPage() {
   }, [present]);
 
   const patch = useCallback(
-    (next: Partial<ThemeConfig>) =>
-      commit({ ...present, theme: { ...present.theme, ...next } }),
+    (next: Partial<ThemeConfig>) => commit({ ...present, theme: { ...present.theme, ...next } }),
     [commit, present],
   );
   const selectPreset = useCallback(
@@ -130,8 +163,14 @@ export default function DesignPage() {
     return () => setHeaderActions(null);
   }, [toolbar, setHeaderActions]);
 
-  const panel = useMemo(() => {
-    switch (section) {
+  const detail = useMemo(() => {
+    switch (view) {
+      case "template":
+        return (
+          <TemplatePanel profileType={profileType} onSelect={selectTemplate} />
+        );
+      case "theme":
+        return <ThemePanel theme={theme} onSelect={selectPreset} />;
       case "wallpaper":
         return <WallpaperPanel theme={theme} patch={patch} />;
       case "buttons":
@@ -142,98 +181,163 @@ export default function DesignPage() {
         return <ColorsPanel theme={theme} patch={patch} />;
       case "footer":
         return <FooterPanel theme={theme} patch={patch} />;
-      case "theme":
       default:
-        return <ThemePanel theme={theme} onSelect={selectPreset} />;
+        return null;
     }
-  }, [section, theme, patch, selectPreset]);
+  }, [view, theme, profileType, patch, selectPreset, selectTemplate]);
 
   return (
-    <div className="flex flex-1 flex-col lg:h-[calc(100dvh-65px)] lg:flex-row lg:overflow-hidden">
-      {/* Left: controls (scrolls) */}
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 py-8 lg:px-10">
-        {error && <p role="alert" className="text-xs font-semibold text-coral">{error}</p>}
+    <div className="flex h-full flex-col lg:flex-row lg:overflow-hidden">
+      {/* Left: drill-down menu / detail (scrolls) */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[640px] px-6 py-8 lg:px-10">
+          {error && <p role="alert" className="mb-4 text-xs font-semibold text-coral">{error}</p>}
 
-        {/* Template picker */}
-        <section>
-          <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
-            Page template
-          </p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {TEMPLATES.map((tpl) => {
-              const selected = profileType === tpl.id;
-              return (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => selectTemplate(tpl.id)}
-                  aria-pressed={selected}
-                  className={`overflow-hidden rounded-2xl border-2 text-left transition-all ${
-                    selected ? "border-ink shadow-card" : "border-transparent hover:border-ink/15"
-                  }`}
-                >
-                  <div
-                    className="grid h-12 w-full place-items-center text-lg text-white/90"
-                    style={{ background: tpl.swatch }}
-                  >
-                    <span aria-hidden>{tpl.icon}</span>
+          {view === "menu" ? (
+            <div className="flex flex-col gap-8">
+              <div>
+                <h1 className="font-display text-2xl font-bold text-ink">Customize your page</h1>
+                <p className="mt-1 text-sm text-ink-soft">
+                  Pick a category to fine-tune how your page looks.
+                </p>
+              </div>
+              {GROUPS.map((group) => (
+                <div key={group.heading}>
+                  <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
+                    {group.heading}
+                  </p>
+                  <div className="flex flex-col gap-2.5">
+                    {group.items.map((item) => (
+                      <MenuRow
+                        key={item.id}
+                        icon={item.icon}
+                        label={item.label}
+                        subtitle={item.subtitle(present)}
+                        onClick={() => setView(item.id)}
+                      />
+                    ))}
                   </div>
-                  <div className="px-3 py-1.5">
-                    <p className="text-xs font-bold text-ink">{tpl.label}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          {profileType !== "classic" && (
-            <p className="mt-3 rounded-xl bg-sun/20 px-4 py-2.5 text-xs font-medium leading-relaxed text-ink">
-              Theme colors &amp; fonts style the Classic layout. The{" "}
-              {TEMPLATES.find((x) => x.id === profileType)?.label} template uses its own curated
-              look — add its content from the{" "}
-              <Link
-                href="/admin/links"
-                className="font-bold underline decoration-coral decoration-2 underline-offset-2"
-              >
-                Links
-              </Link>{" "}
-              tab.
-            </p>
-          )}
-        </section>
-
-        {/* Section tabs */}
-        <nav className="flex flex-wrap gap-2">
-          {SECTIONS.map((s) => {
-            const active = section === s.id;
-            return (
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div>
               <button
-                key={s.id}
                 type="button"
-                onClick={() => setSection(s.id)}
-                aria-pressed={active}
-                className={`flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-semibold transition-all ${
-                  active
-                    ? "border-ink bg-white shadow-sm"
-                    : "border-ink/10 bg-white/60 text-ink-soft hover:border-ink/25"
-                }`}
+                onClick={() => setView("menu")}
+                className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft transition-colors hover:text-ink"
               >
-                <span className="[&>svg]:size-4">{s.icon}</span>
-                {s.label}
+                <IconBack />
+                All categories
               </button>
-            );
-          })}
-        </nav>
-
-        {/* Active panel */}
-        <div className="rounded-3xl border border-ink/10 bg-white/70 p-6">{panel}</div>
+              <h1 className="sr-only">{TITLES[view]}</h1>
+              {detail}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Right: live preview fills the panel */}
-      <div className="border-t border-ink/10 bg-cream-2/40 lg:w-[440px] lg:shrink-0 lg:border-l lg:border-t-0">
-        <div className="flex h-full items-center justify-center px-6 py-8">
+      {/* Right: live preview — stays pinned while the left scrolls */}
+      <div className="hidden shrink-0 border-l border-ink/10 bg-cream-2/40 lg:flex lg:w-[460px]">
+        <div className="flex h-full w-full items-center justify-center px-6 py-8">
           <PhonePreview user={user} theme={theme} profileType={profileType} />
         </div>
       </div>
+    </div>
+  );
+}
+
+// -------- drill-down menu row --------
+
+function MenuRow({
+  icon,
+  label,
+  subtitle,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  subtitle: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex w-full items-center gap-4 rounded-2xl border border-ink/10 bg-white px-4 py-3.5 text-left transition-all hover:border-ink/25 hover:shadow-sm"
+    >
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink/[0.06] text-ink [&>svg]:size-5">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold text-ink">{label}</span>
+        <span className="block truncate text-xs text-ink-soft">{subtitle}</span>
+      </span>
+      <span className="shrink-0 text-ink-soft/50 transition-transform group-hover:translate-x-0.5 [&>svg]:size-5">
+        <IconChevron />
+      </span>
+    </button>
+  );
+}
+
+// -------- template picker (drill-down detail) --------
+
+function TemplatePanel({
+  profileType,
+  onSelect,
+}: {
+  profileType: ProfileType;
+  onSelect: (id: ProfileType) => void;
+}) {
+  return (
+    <div>
+      <div className="mb-4">
+        <h2 className="font-display text-xl font-bold text-ink">Page template</h2>
+        <p className="mt-1 text-sm text-ink-soft">Choose the layout for your public page.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {TEMPLATES.map((tpl) => {
+          const selected = profileType === tpl.id;
+          return (
+            <button
+              key={tpl.id}
+              type="button"
+              onClick={() => onSelect(tpl.id)}
+              aria-pressed={selected}
+              className={`overflow-hidden rounded-2xl border-2 text-left transition-all ${
+                selected ? "border-ink shadow-card" : "border-ink/10 hover:border-ink/25"
+              }`}
+            >
+              <div
+                className="grid h-16 w-full place-items-center text-xl text-white/90"
+                style={{ background: tpl.swatch }}
+              >
+                <span aria-hidden>{tpl.icon}</span>
+              </div>
+              <div className="px-3 py-2">
+                <p className="text-xs font-bold text-ink">{tpl.label}</p>
+                <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-ink-soft">
+                  {tpl.description}
+                </p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {profileType !== "classic" && (
+        <p className="mt-4 rounded-xl bg-sun/20 px-4 py-2.5 text-xs font-medium leading-relaxed text-ink">
+          Theme colors &amp; fonts style the Classic layout. The{" "}
+          {getTemplate(profileType).label} template uses its own curated look — add its content from
+          the{" "}
+          <Link
+            href="/admin/links"
+            className="font-bold underline decoration-coral decoration-2 underline-offset-2"
+          >
+            Links
+          </Link>{" "}
+          tab.
+        </p>
+      )}
     </div>
   );
 }
@@ -280,9 +384,31 @@ function IconRedo() {
     </svg>
   );
 }
+function IconBack() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+function IconChevron() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
 
-// -------- section icons --------
+// -------- category icons --------
 
+function IconLayout() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18M9 21V9" />
+    </svg>
+  );
+}
 function IconTheme() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
