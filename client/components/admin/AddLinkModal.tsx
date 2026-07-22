@@ -180,7 +180,7 @@ export default function AddLinkModal({ open, onClose, editLink, onSaved }: Props
                   onClick={() => pickType(type)}
                   className="group flex items-center gap-3 rounded-2xl border border-ink/8 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-card"
                 >
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${type.iconBg} ${type.iconColor}`}>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-full ${type.iconBg} ${type.iconColor}`}>
                     {type.icon}
                   </span>
                   <span className="min-w-0">

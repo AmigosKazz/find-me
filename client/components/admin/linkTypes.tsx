@@ -68,37 +68,37 @@ function Envelope() {
 export const LINK_TYPES: LinkType[] = [
   {
     id: "website", label: "Website", desc: "Any link — blog, portfolio, store",
-    iconBg: "bg-sky/15", iconColor: "text-sky", icon: <Globe />,
+    iconBg: "bg-ink", iconColor: "text-white", icon: <Globe />,
     placeholder: "https://your-site.com",
   },
   {
     id: "instagram", label: "Instagram", desc: "Your Instagram profile",
-    iconBg: "bg-coral/15", iconColor: "text-coral", icon: <Instagram />,
+    iconBg: "bg-gradient-to-br from-[#f09433] via-[#dc2743] to-[#bc1888]", iconColor: "text-white", icon: <Instagram />,
     urlPrefix: "https://instagram.com/", placeholder: "https://instagram.com/username",
   },
   {
     id: "tiktok", label: "TikTok", desc: "Your TikTok profile",
-    iconBg: "bg-ink/10", iconColor: "text-ink", icon: <TikTok />,
+    iconBg: "bg-black", iconColor: "text-white", icon: <TikTok />,
     urlPrefix: "https://tiktok.com/@", placeholder: "https://tiktok.com/@username",
   },
   {
     id: "youtube", label: "YouTube", desc: "Channel or video",
-    iconBg: "bg-[#ff0000]/12", iconColor: "text-[#ff0000]", icon: <YouTube />,
+    iconBg: "bg-[#FF0000]", iconColor: "text-white", icon: <YouTube />,
     placeholder: "https://youtube.com/@channel",
   },
   {
     id: "whatsapp", label: "WhatsApp", desc: "Chat on WhatsApp",
-    iconBg: "bg-mint/15", iconColor: "text-mint", icon: <WhatsApp />,
+    iconBg: "bg-[#25D366]", iconColor: "text-white", icon: <WhatsApp />,
     urlPrefix: "https://wa.me/", placeholder: "https://wa.me/261340000000",
   },
   {
     id: "spotify", label: "Spotify", desc: "Track, album, or playlist",
-    iconBg: "bg-forest/12", iconColor: "text-forest", icon: <Spotify />,
+    iconBg: "bg-[#1DB954]", iconColor: "text-white", icon: <Spotify />,
     placeholder: "https://open.spotify.com/...",
   },
   {
     id: "email", label: "Email", desc: "A mailto link",
-    iconBg: "bg-sun/20", iconColor: "text-sun", icon: <Envelope />,
+    iconBg: "bg-primary", iconColor: "text-white", icon: <Envelope />,
     urlPrefix: "mailto:", placeholder: "you@example.com",
   },
 ];
