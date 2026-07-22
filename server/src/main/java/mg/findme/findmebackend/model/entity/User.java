@@ -82,7 +82,7 @@ public class User extends BaseEntity {
     @Builder.Default
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "jsonb")
-    private ThemeConfig theme = new ThemeConfig(null, null, null, null, null, null, null, null);
+    private ThemeConfig theme = ThemeConfig.empty();
 
     @Builder.Default
     @Enumerated(EnumType.STRING)

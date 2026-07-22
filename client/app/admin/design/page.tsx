@@ -1,48 +1,40 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useAdmin } from "../AdminContext";
 import { api, ApiError } from "@/lib/api";
-import { NETWORKS } from "@/components/admin/socialNetworks";
-import {
-  PRESETS,
-  buttonStyle,
-  getPreset,
-  resolveTheme,
-  type ButtonFill,
-  type ButtonShape,
-  type FontFamily,
-  type ThemeConfig,
-} from "@/lib/theme";
+import { type ThemeConfig } from "@/lib/theme";
 import { TEMPLATES, type ProfileType } from "@/lib/templates";
+import PhonePreview from "@/components/admin/design/PhonePreview";
+import {
+  ButtonsPanel,
+  ColorsPanel,
+  FooterPanel,
+  TextPanel,
+  ThemePanel,
+  WallpaperPanel,
+} from "@/components/admin/design/panels";
 
-const SHAPES: { id: ButtonShape; label: string }[] = [
-  { id: "rounded", label: "Rounded" },
-  { id: "pill", label: "Pill" },
-  { id: "square", label: "Sharp" },
-];
-const FILLS: { id: ButtonFill; label: string }[] = [
-  { id: "solid", label: "Solid" },
-  { id: "outline", label: "Outline" },
-  { id: "soft", label: "Soft" },
-];
-const FONTS: { id: FontFamily; label: string }[] = [
-  { id: "sans", label: "Sans" },
-  { id: "serif", label: "Serif" },
-  { id: "rounded", label: "Rounded" },
-  { id: "mono", label: "Mono" },
+type SectionId = "theme" | "wallpaper" | "buttons" | "text" | "colors" | "footer";
+
+const SECTIONS: { id: SectionId; label: string; icon: ReactNode }[] = [
+  { id: "theme", label: "Theme", icon: <IconTheme /> },
+  { id: "wallpaper", label: "Wallpaper", icon: <IconWallpaper /> },
+  { id: "buttons", label: "Buttons", icon: <IconButtons /> },
+  { id: "text", label: "Text", icon: <IconText /> },
+  { id: "colors", label: "Colors", icon: <IconColors /> },
+  { id: "footer", label: "Footer", icon: <IconFooter /> },
 ];
 
 export default function DesignPage() {
   const { user, setUser } = useAdmin();
   const [theme, setTheme] = useState<ThemeConfig>(user.theme ?? {});
   const [profileType, setProfileType] = useState<ProfileType>(user.profileType ?? "classic");
+  const [section, setSection] = useState<SectionId>("theme");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const t = useMemo(() => resolveTheme(theme), [theme]);
-  const preset = getPreset(theme.preset);
   const dirty =
     JSON.stringify(theme) !== JSON.stringify(user.theme ?? {}) ||
     profileType !== (user.profileType ?? "classic");
@@ -71,228 +63,135 @@ export default function DesignPage() {
     }
   }
 
-  const name = user.displayName || `@${user.username}`;
-  const initial = (user.displayName || user.username).charAt(0).toUpperCase();
-  const socialEntries = NETWORKS
-    .map((n) => ({ n, value: user.socials?.[n.id] }))
-    .filter((e): e is { n: (typeof NETWORKS)[number]; value: string } => Boolean(e.value));
-  const sampleLinks = ["My website", "Latest project", "Get in touch"];
+  const panel = useMemo(() => {
+    switch (section) {
+      case "wallpaper":
+        return <WallpaperPanel theme={theme} patch={patch} />;
+      case "buttons":
+        return <ButtonsPanel theme={theme} patch={patch} />;
+      case "text":
+        return <TextPanel theme={theme} patch={patch} />;
+      case "colors":
+        return <ColorsPanel theme={theme} patch={patch} />;
+      case "footer":
+        return <FooterPanel theme={theme} patch={patch} />;
+      case "theme":
+      default:
+        return <ThemePanel theme={theme} onSelect={selectPreset} />;
+    }
+  }, [section, theme]);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 px-6 py-8 lg:flex-row lg:gap-10 lg:px-10">
-      {/* Controls */}
-      <div className="flex-1">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink">Design</h1>
-            <p className="mt-1 text-sm text-ink-soft">Pick a theme, then fine-tune it.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            {saved && !dirty && <span className="text-xs font-semibold text-mint">Saved</span>}
-            <button
-              type="button"
-              onClick={save}
-              disabled={!dirty || saving}
-              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {saving ? "Saving…" : "Save changes"}
-            </button>
-          </div>
+    <div className="flex flex-1 flex-col">
+      {/* Header */}
+      <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-ink/5 bg-cream/80 px-6 py-4 backdrop-blur lg:px-10">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-ink">Design</h1>
+          <p className="mt-0.5 text-sm text-ink-soft">Customize your public page.</p>
         </div>
+        <div className="flex items-center gap-3">
+          {saved && !dirty && <span className="text-xs font-semibold text-mint">Saved ✓</span>}
+          <button
+            type="button"
+            onClick={save}
+            disabled={!dirty || saving}
+            className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </div>
 
-        {error && <p role="alert" className="mb-4 text-xs font-semibold text-coral">{error}</p>}
+      {error && (
+        <p role="alert" className="mx-6 mt-4 text-xs font-semibold text-coral lg:mx-10">
+          {error}
+        </p>
+      )}
 
-        {/* Page template */}
-        <Section title="Page template">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {TEMPLATES.map((tpl) => {
-              const selected = profileType === tpl.id;
-              return (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => {
-                    setProfileType(tpl.id);
-                    setSaved(false);
-                  }}
-                  aria-pressed={selected}
-                  className={`overflow-hidden rounded-2xl border-2 text-left transition-all ${
-                    selected ? "border-ink shadow-card" : "border-transparent hover:border-ink/15"
-                  }`}
-                >
-                  <div
-                    className="grid h-14 w-full place-items-center text-lg text-white/90"
-                    style={{ background: tpl.swatch }}
-                  >
-                    <span aria-hidden>{tpl.icon}</span>
-                  </div>
-                  <div className="px-3 py-2">
-                    <p className="text-xs font-bold text-ink">{tpl.label}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-ink-soft">
-                      {tpl.description}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          {profileType !== "classic" && (
-            <p className="mt-3 rounded-xl bg-sun/20 px-4 py-2.5 text-xs font-medium leading-relaxed text-ink">
-              The live preview below shows the Classic layout. Save, then open{" "}
-              <a
-                href={`/${user.username}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold underline decoration-coral decoration-2 underline-offset-2"
-              >
-                your public page
-              </a>{" "}
-              to see the {TEMPLATES.find((x) => x.id === profileType)?.label} template.
+      <div className="flex flex-1 flex-col gap-8 px-6 py-8 lg:flex-row lg:gap-10 lg:px-10">
+        {/* Left: nav + panels */}
+        <div className="flex flex-1 flex-col gap-6">
+          {/* Template picker */}
+          <section>
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
+              Page template
             </p>
-          )}
-        </Section>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {TEMPLATES.map((tpl) => {
+                const selected = profileType === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => {
+                      setProfileType(tpl.id);
+                      setSaved(false);
+                    }}
+                    aria-pressed={selected}
+                    className={`overflow-hidden rounded-2xl border-2 text-left transition-all ${
+                      selected ? "border-ink shadow-card" : "border-transparent hover:border-ink/15"
+                    }`}
+                  >
+                    <div
+                      className="grid h-12 w-full place-items-center text-lg text-white/90"
+                      style={{ background: tpl.swatch }}
+                    >
+                      <span aria-hidden>{tpl.icon}</span>
+                    </div>
+                    <div className="px-3 py-1.5">
+                      <p className="text-xs font-bold text-ink">{tpl.label}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            {profileType !== "classic" && (
+              <p className="mt-3 rounded-xl bg-sun/20 px-4 py-2.5 text-xs font-medium leading-relaxed text-ink">
+                The live preview shows the Classic layout. Save, then open{" "}
+                <a
+                  href={`/${user.username}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold underline decoration-coral decoration-2 underline-offset-2"
+                >
+                  your public page
+                </a>{" "}
+                to see the {TEMPLATES.find((x) => x.id === profileType)?.label} template.
+              </p>
+            )}
+          </section>
 
-        {/* Presets */}
-        <Section title="Theme">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {PRESETS.map((p) => {
-              const selected = preset.id === p.id;
+          {/* Section tabs */}
+          <nav className="flex flex-wrap gap-2">
+            {SECTIONS.map((s) => {
+              const active = section === s.id;
               return (
                 <button
-                  key={p.id}
+                  key={s.id}
                   type="button"
-                  onClick={() => selectPreset(p.id)}
-                  className={`overflow-hidden rounded-2xl border-2 text-left transition-all ${
-                    selected ? "border-ink" : "border-transparent hover:border-ink/15"
+                  onClick={() => setSection(s.id)}
+                  aria-pressed={active}
+                  className={`flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-semibold transition-all ${
+                    active
+                      ? "border-ink bg-white shadow-sm"
+                      : "border-ink/10 bg-white/60 text-ink-soft hover:border-ink/25"
                   }`}
                 >
-                  <div className="h-16 w-full" style={{ background: p.background }} />
-                  <div className="px-3 py-2 text-xs font-bold text-ink">{p.label}</div>
+                  <span className="[&>svg]:size-4">{s.icon}</span>
+                  {s.label}
                 </button>
               );
             })}
-          </div>
-        </Section>
+          </nav>
 
-        {/* Background override */}
-        <Section title="Background">
-          <div className="flex flex-wrap gap-2">
-            {(["gradient", "color", "image"] as const).map((type) => {
-              const active = (theme.backgroundType ?? "gradient") === type;
-              return (
-                <Chip key={type} active={active} onClick={() => patch({ backgroundType: type })}>
-                  {type === "gradient" ? "Preset" : type === "color" ? "Solid color" : "Image"}
-                </Chip>
-              );
-            })}
-          </div>
-          {theme.backgroundType === "color" && (
-            <ColorRow
-              label="Color"
-              value={theme.backgroundColor ?? "#fbf7f0"}
-              onChange={(v) => patch({ backgroundColor: v })}
-            />
-          )}
-          {theme.backgroundType === "image" && (
-            <input
-              type="url"
-              placeholder="https://…/background.jpg"
-              value={theme.backgroundImageUrl ?? ""}
-              onChange={(e) => patch({ backgroundImageUrl: e.target.value })}
-              className="mt-3 w-full rounded-xl border border-ink/10 bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-ink"
-            />
-          )}
-        </Section>
+          {/* Active panel */}
+          <div className="rounded-3xl border border-ink/10 bg-white/70 p-6">{panel}</div>
+        </div>
 
-        {/* Accent */}
-        <Section title="Accent color">
-          <ColorRow
-            label="Buttons & highlights"
-            value={t.accentColor.startsWith("#") ? t.accentColor : "#23203a"}
-            onChange={(v) => patch({ accentColor: v })}
-          />
-        </Section>
-
-        {/* Buttons */}
-        <Section title="Buttons">
-          <OptionRow
-            options={SHAPES}
-            value={theme.buttonShape ?? preset.buttonShape}
-            onChange={(v) => patch({ buttonShape: v })}
-          />
-          <div className="h-3" />
-          <OptionRow
-            options={FILLS}
-            value={theme.buttonFill ?? preset.buttonFill}
-            onChange={(v) => patch({ buttonFill: v })}
-          />
-        </Section>
-
-        {/* Font */}
-        <Section title="Font">
-          <OptionRow
-            options={FONTS}
-            value={theme.fontFamily ?? preset.fontFamily}
-            onChange={(v) => patch({ fontFamily: v })}
-          />
-        </Section>
-      </div>
-
-      {/* Live preview */}
-      <div className="lg:w-[340px] lg:shrink-0">
-        <div className="lg:sticky lg:top-8">
-          <p className="mb-3 text-center text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
-            Live preview
-          </p>
-          <div className="mx-auto w-[300px] overflow-hidden rounded-[2.2rem] border-8 border-ink/90 shadow-pop">
-            <div
-              className="flex min-h-[560px] flex-col items-center px-6 py-10"
-              style={{ background: t.background, fontFamily: t.fontFamily }}
-            >
-              <div
-                className="grid size-20 place-items-center overflow-hidden rounded-full text-2xl font-bold ring-2 ring-white/25"
-                style={{ background: t.dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.06)", color: t.textColor }}
-              >
-                {user.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.avatarUrl} alt="" className="size-full object-cover" />
-                ) : (
-                  initial
-                )}
-              </div>
-              <p className="mt-4 text-center text-base font-bold" style={{ color: t.textColor }}>
-                {name}
-              </p>
-              {user.bio && (
-                <p className="mt-1.5 text-center text-xs leading-relaxed" style={{ color: t.subTextColor }}>
-                  {user.bio}
-                </p>
-              )}
-              {socialEntries.length > 0 && (
-                <div className="mt-3 flex items-center justify-center gap-2">
-                  {socialEntries.map(({ n }) => (
-                    <span
-                      key={n.id}
-                      className="grid size-8 place-items-center rounded-full [&>svg]:size-4"
-                      style={{ background: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.06)", color: t.textColor }}
-                    >
-                      {n.icon}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <div className="mt-6 flex w-full flex-col gap-3">
-                {sampleLinks.map((label) => (
-                  <div
-                    key={label}
-                    className="flex min-h-[46px] items-center justify-center px-4 text-center text-sm font-semibold"
-                    style={buttonStyle(t)}
-                  >
-                    {label}
-                  </div>
-                ))}
-              </div>
-            </div>
+        {/* Right: live preview */}
+        <div className="lg:w-[330px] lg:shrink-0">
+          <div className="lg:sticky lg:top-28">
+            <PhonePreview user={user} theme={theme} />
           </div>
         </div>
       </div>
@@ -300,62 +199,55 @@ export default function DesignPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+// -------- inline icons (stroke, inherit currentColor) --------
+
+function IconTheme() {
   return (
-    <div className="mb-7">
-      <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">{title}</p>
-      {children}
-    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v18M3 12h18" />
+    </svg>
   );
 }
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function IconWallpaper() {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-        active ? "bg-ink text-cream" : "bg-ink/[0.06] text-ink-soft hover:bg-ink/10"
-      }`}
-    >
-      {children}
-    </button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="4" width="18" height="14" rx="2" />
+      <path d="m3 15 5-4 4 3 3-2 6 4" />
+      <circle cx="8.5" cy="8.5" r="1.3" />
+    </svg>
   );
 }
-
-function OptionRow<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { id: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
+function IconButtons() {
   return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => (
-        <Chip key={o.id} active={value === o.id} onClick={() => onChange(o.id)}>
-          {o.label}
-        </Chip>
-      ))}
-    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="6" width="18" height="5" rx="2.5" />
+      <rect x="3" y="14" width="18" height="5" rx="2.5" />
+    </svg>
   );
 }
-
-function ColorRow({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function IconText() {
   return (
-    <label className="mt-3 flex items-center justify-between rounded-xl border border-ink/10 bg-white px-4 py-2.5">
-      <span className="text-sm font-medium text-ink">{label}</span>
-      <span className="flex items-center gap-2">
-        <span className="text-xs font-mono text-ink-soft">{value}</span>
-        <input
-          type="color"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="size-8 cursor-pointer rounded-lg border border-ink/10 bg-transparent"
-        />
-      </span>
-    </label>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M5 6h14M12 6v13M9 19h6" />
+    </svg>
+  );
+}
+function IconColors() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z" />
+      <circle cx="7.5" cy="11" r="1" fill="currentColor" />
+      <circle cx="12" cy="8" r="1" fill="currentColor" />
+      <circle cx="16" cy="10" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+function IconFooter() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 15h18" />
+    </svg>
   );
 }

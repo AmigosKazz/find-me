@@ -1,7 +1,8 @@
 "use client";
 
 import type { PublicProfile } from "@/lib/api";
-import { buttonStyle, resolveTheme } from "@/lib/theme";
+import { buttonStyle, pageBackgroundStyle, resolveTheme } from "@/lib/theme";
+import FontLoader from "./FontLoader";
 import { Avatar, Ext, FindMeBadge, profileBits, SocialRow } from "./shared";
 
 export default function ClassicTemplate({ profile }: { profile: PublicProfile }) {
@@ -10,11 +11,20 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
 
   return (
     <main
-      className="min-h-dvh w-full"
-      style={{ background: t.background, fontFamily: t.fontFamily }}
+      className="relative min-h-dvh w-full"
+      style={{ ...pageBackgroundStyle(t), fontFamily: t.pageFontFamily }}
     >
-      <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col items-center px-6 pb-16 pt-16 sm:pt-24">
-        <div className="animate-[fadeUp_0.5s_ease-out] flex w-full flex-col items-center">
+      <FontLoader ids={[t.pageFontId, t.titleFontId]} />
+      {t.background.overlay && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0"
+          style={t.background.overlay}
+        />
+      )}
+
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[560px] flex-col items-center px-6 pb-16 pt-16 sm:pt-24">
+        <div className="flex w-full animate-[fadeUp_0.5s_ease-out] flex-col items-center">
           <Avatar
             profile={profile}
             name={name}
@@ -22,11 +32,14 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             className="size-24 rounded-full text-3xl shadow-lg ring-2 ring-white/25"
             style={{
               background: t.dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.06)",
-              color: t.textColor,
+              color: t.pageTextColor,
             }}
           />
 
-          <h1 className="mt-5 text-center text-xl font-bold" style={{ color: t.textColor }}>
+          <h1
+            className="mt-5 text-center text-xl font-bold"
+            style={{ color: t.titleColor, fontFamily: t.titleFontFamily }}
+          >
             {name}
           </h1>
           {profile.bio && (
@@ -44,7 +57,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             itemClass="size-10 rounded-full"
             itemStyle={{
               background: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.06)",
-              color: t.textColor,
+              color: t.pageTextColor,
             }}
           />
         </div>
@@ -54,7 +67,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             <Ext
               key={`${link.url}-${i}`}
               href={link.url}
-              className="animate-[fadeUp_0.5s_ease-out_both] flex min-h-[56px] items-center justify-center px-5 py-4 text-center text-[15px] font-semibold shadow-sm transition-transform duration-200 hover:scale-[1.02]"
+              className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-4 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
               style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
             >
               {link.title}
@@ -68,7 +81,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
           )}
         </div>
 
-        <FindMeBadge tone={t.dark ? "dark" : "light"} />
+        {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} />}
       </div>
     </main>
   );
