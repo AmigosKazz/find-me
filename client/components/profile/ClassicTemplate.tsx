@@ -18,7 +18,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
       {t.background.overlay && (
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0"
+          className="pointer-events-none absolute inset-0"
           style={t.background.overlay}
         />
       )}

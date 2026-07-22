@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useAdmin } from "../AdminContext";
 import { api, ApiError } from "@/lib/api";
 import { type ThemeConfig } from "@/lib/theme";
@@ -147,16 +148,16 @@ export default function DesignPage() {
             </div>
             {profileType !== "classic" && (
               <p className="mt-3 rounded-xl bg-sun/20 px-4 py-2.5 text-xs font-medium leading-relaxed text-ink">
-                The live preview shows the Classic layout. Save, then open{" "}
-                <a
-                  href={`/${user.username}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                Theme colors &amp; fonts style the Classic layout. The{" "}
+                {TEMPLATES.find((x) => x.id === profileType)?.label} template uses its own curated
+                look — add its content from the{" "}
+                <Link
+                  href="/admin/links"
                   className="font-bold underline decoration-coral decoration-2 underline-offset-2"
                 >
-                  your public page
-                </a>{" "}
-                to see the {TEMPLATES.find((x) => x.id === profileType)?.label} template.
+                  Links
+                </Link>{" "}
+                tab.
               </p>
             )}
           </section>
@@ -191,7 +192,7 @@ export default function DesignPage() {
         {/* Right: live preview */}
         <div className="lg:w-[330px] lg:shrink-0">
           <div className="lg:sticky lg:top-28">
-            <PhonePreview user={user} theme={theme} />
+            <PhonePreview user={user} theme={theme} profileType={profileType} />
           </div>
         </div>
       </div>
