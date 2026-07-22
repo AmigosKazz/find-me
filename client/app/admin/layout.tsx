@@ -83,6 +83,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [headerActions, setHeaderActions] = useState<ReactNode>(null);
 
   useEffect(() => {
     if (!getToken()) {
@@ -121,7 +122,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const title = titleFromPath(pathname);
 
   return (
-    <AdminContext.Provider value={{ user, setUser }}>
+    <AdminContext.Provider value={{ user, setUser, headerActions, setHeaderActions }}>
       <div className="grid min-h-screen grid-cols-[260px_1fr] bg-cream text-ink">
         <aside className="flex flex-col border-r border-ink/10 bg-white">
           <div className="flex items-center justify-between gap-2 px-3 py-4">
@@ -164,9 +165,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </aside>
 
         <main className="flex flex-col">
-          <header className="flex items-center justify-between border-b border-ink/10 bg-white px-8 py-4">
-            <h1 className="font-display text-xl font-bold">{title}</h1>
-            <ShareMenu username={user.username} />
+          <header className="flex items-center justify-between gap-4 border-b border-ink/10 bg-white px-8 py-4">
+            <h1 className="shrink-0 font-display text-xl font-bold">{title}</h1>
+            <div className="flex items-center gap-3">
+              {headerActions}
+              <ShareMenu username={user.username} />
+            </div>
           </header>
 
           {children}

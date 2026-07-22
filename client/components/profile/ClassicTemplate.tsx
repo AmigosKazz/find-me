@@ -11,13 +11,14 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
 
   return (
     <main
-      className="min-h-dvh w-full"
+      className="@container min-h-dvh w-full"
       style={{ background: t.dark ? "#0c0c10" : "#e7e5e0" }}
     >
       <FontLoader ids={[t.pageFontId, t.titleFontId]} />
-      {/* Framed page — rounded, bordered card on desktop; full-bleed on mobile. */}
+      {/* Framed card once the container is wide (desktop); full-bleed otherwise
+          — so the admin preview and mobile both render edge-to-edge. */}
       <div
-        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden sm:mt-6 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-t-[2.4rem] sm:border sm:border-b-0 sm:shadow-2xl"
+        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden @2xl:mt-6 @2xl:min-h-[calc(100dvh-1.5rem)] @2xl:rounded-t-[2.4rem] @2xl:border @2xl:border-b-0 @2xl:shadow-2xl"
         style={{
           ...pageBackgroundStyle(t),
           fontFamily: t.pageFontFamily,
