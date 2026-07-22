@@ -1,35 +1,75 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Magnetic from "@/components/ui/Magnetic";
+import PasswordField from "@/components/auth/PasswordField";
 import SocialButtons from "@/components/auth/SocialButtons";
-
-function EyeIcon({ off }: { off: boolean }) {
-  return off ? (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-      <path d="M6.61 6.61A18.4 18.4 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.39-1.61M2 2l20 20" />
-    </svg>
-  ) : (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M2 12s3-8 10-8 10 8 10 8-3 8-10 8-10-8-10-8Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
+import { api, ApiError } from "@/lib/api";
+import { setToken } from "@/lib/auth";
 
 const field =
   "peer h-14 w-full rounded-2xl border border-ink/12 bg-white/70 px-4 pt-4 text-sm font-medium outline-none transition-all duration-200 placeholder:text-transparent focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/5";
 const label =
   "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-medium text-ink-soft transition-all duration-200 peer-focus:top-3 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-ink peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-semibold";
 
+const emailLike = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
-  const [show, setShow] = useState(false);
+  const router = useRouter();
+  const [emailOrUsername, setEmailOrUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [notVerified, setNotVerified] = useState(false);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const isLogin = mode === "login";
 
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!isLogin) return;
+    setError(null);
+    setNotVerified(false);
+    setResendMsg(null);
+    setSubmitting(true);
+    try {
+      const res = await api.login({ emailOrUsername, password });
+      if (res.token) setToken(res.token);
+      router.push("/admin");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.status === 403 && /verified/i.test(err.body.message || "")) {
+          setNotVerified(true);
+          setError("Email not verified — check your inbox for the 6-digit code.");
+        } else {
+          setError(err.body.message || "Login failed");
+        }
+      } else {
+        setError("Network error");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function onResend() {
+    if (!emailLike(emailOrUsername)) {
+      setError("Enter your email address to resend a code.");
+      return;
+    }
+    setError(null);
+    setResendMsg(null);
+    try {
+      await api.resendVerification({ email: emailOrUsername });
+      setResendMsg("New code sent — check your inbox.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.body.message || "Could not resend" : "Network error");
+    }
+  }
+
   return (
-    <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-3">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
       {!isLogin && (
         <div className="relative">
           <div className="pointer-events-none absolute left-3 top-1/2 z-10 flex -translate-y-1/2 items-center text-sm font-semibold text-ink-soft">
@@ -45,31 +85,27 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       )}
 
       <div className="relative">
-        <input id="email" type="email" placeholder="Email" className={field} />
-        <label htmlFor="email" className={label}>
+        <input
+          id="emailOrUsername"
+          type="text"
+          autoComplete={isLogin ? "username" : "email"}
+          placeholder={isLogin ? "Email or username" : "Email"}
+          value={emailOrUsername}
+          onChange={(e) => setEmailOrUsername(e.target.value)}
+          className={field}
+        />
+        <label htmlFor="emailOrUsername" className={label}>
           {isLogin ? "Email or username" : "Email"}
         </label>
       </div>
 
-      <div className="relative">
-        <input
-          id="password"
-          type={show ? "text" : "password"}
-          placeholder="Password"
-          className={`${field} pr-12`}
-        />
-        <label htmlFor="password" className={label}>
-          Password
-        </label>
-        <button
-          type="button"
-          onClick={() => setShow((s) => !s)}
-          aria-label={show ? "Hide password" : "Show password"}
-          className="absolute right-3 top-1/2 -translate-y-1/2 grid size-8 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
-        >
-          <EyeIcon off={show} />
-        </button>
-      </div>
+      <PasswordField
+        id="password"
+        label="Password"
+        value={password}
+        onChange={setPassword}
+        autoComplete={isLogin ? "current-password" : "new-password"}
+      />
 
       {isLogin ? (
         <div className="flex items-center justify-between px-1 text-xs font-medium">
@@ -82,9 +118,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             </span>
             Remember me
           </label>
-          <a href="#" className="font-semibold text-ink transition-colors hover:text-coral">
+          <Link href="/forgot-password" className="font-semibold text-ink transition-colors hover:text-coral">
             Forgot password?
-          </a>
+          </Link>
         </div>
       ) : (
         <p className="px-1 text-xs leading-relaxed text-ink-soft">
@@ -94,13 +130,32 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         </p>
       )}
 
+      {error && (
+        <p role="alert" className="px-1 text-xs font-semibold text-coral">
+          {error}
+        </p>
+      )}
+      {resendMsg && !error && (
+        <p className="px-1 text-xs font-semibold text-ink-soft">{resendMsg}</p>
+      )}
+      {notVerified && (
+        <button
+          type="button"
+          onClick={onResend}
+          className="self-start text-xs font-bold text-ink underline decoration-coral decoration-2 underline-offset-4 transition-colors hover:text-coral"
+        >
+          Resend verification code
+        </button>
+      )}
+
       <Magnetic strength={0.2} className="mt-1 block w-full">
         <button
           type="submit"
-          className="group flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-cream transition-all duration-300 hover:scale-[1.02] hover:shadow-pop active:scale-95"
+          disabled={submitting || (isLogin && (!emailOrUsername || !password))}
+          className="group flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-cream transition-all duration-300 enabled:hover:scale-[1.02] enabled:hover:shadow-pop enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {isLogin ? "Log in" : "Create my page"}
-          <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>→</span>
+          {submitting ? "…" : isLogin ? "Log in" : "Create my page"}
+          <span className="transition-transform duration-300 group-enabled:group-hover:translate-x-1" aria-hidden>→</span>
         </button>
       </Magnetic>
 
