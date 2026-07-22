@@ -1,11 +1,15 @@
 package mg.findme.findmebackend.service;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import mg.findme.findmebackend.exception.InvalidUploadException;
 import mg.findme.findmebackend.exception.LinkNotFoundException;
 import mg.findme.findmebackend.model.dto.CreateLinkRequest;
 import mg.findme.findmebackend.model.dto.LinkResponse;
+import mg.findme.findmebackend.model.dto.ReorderLinksRequest;
 import mg.findme.findmebackend.model.dto.UpdateLinkRequest;
 import mg.findme.findmebackend.model.entity.Link;
 import mg.findme.findmebackend.repository.LinkRepository;
@@ -53,6 +57,25 @@ public class LinkService {
             link.setActive(request.active());
         }
         return LinkResponse.from(link);
+    }
+
+    @Transactional
+    public List<LinkResponse> reorder(UUID userId, ReorderLinksRequest request) {
+        List<Link> links = linkRepository.findByUserIdOrderByPositionAsc(userId);
+        Map<UUID, Link> byId = links.stream()
+                .collect(Collectors.toMap(Link::getId, l -> l));
+        int position = 0;
+        for (UUID id : request.ids()) {
+            Link link = byId.get(id);
+            if (link == null) {
+                throw new LinkNotFoundException();
+            }
+            link.setPosition(position++);
+        }
+        return links.stream()
+                .sorted(Comparator.comparingInt(Link::getPosition))
+                .map(LinkResponse::from)
+                .toList();
     }
 
     @Transactional

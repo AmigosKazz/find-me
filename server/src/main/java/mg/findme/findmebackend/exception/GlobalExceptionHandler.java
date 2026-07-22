@@ -72,6 +72,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(404, ex.getMessage(), Instant.now());
     }
 
+    @ExceptionHandler(UserNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleUserNotFound(UserNotFoundException ex) {
+        return new ErrorResponse(404, ex.getMessage(), Instant.now());
+    }
+
     @ExceptionHandler(LockedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse handleLocked(LockedException ex) {

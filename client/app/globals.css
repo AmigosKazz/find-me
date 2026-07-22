@@ -79,6 +79,10 @@
     30% { transform: rotate(16deg); }
     60% { transform: rotate(-8deg); }
   }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
 @utility glass {

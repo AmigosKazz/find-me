@@ -12,6 +12,8 @@ public interface LinkRepository extends JpaRepository<Link, UUID> {
 
     List<Link> findByUserIdOrderByPositionAsc(UUID userId);
 
+    List<Link> findByUserIdAndActiveTrueOrderByPositionAsc(UUID userId);
+
     Optional<Link> findByIdAndUserId(UUID id, UUID userId);
 
     @Query("SELECT COALESCE(MAX(l.position), -1) FROM Link l WHERE l.userId = :userId")

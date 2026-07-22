@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import mg.findme.findmebackend.model.dto.CreateLinkRequest;
 import mg.findme.findmebackend.model.dto.LinkResponse;
+import mg.findme.findmebackend.model.dto.ReorderLinksRequest;
 import mg.findme.findmebackend.model.dto.UpdateLinkRequest;
 import mg.findme.findmebackend.security.CustomUserDetails;
 import mg.findme.findmebackend.service.LinkService;
@@ -42,6 +43,14 @@ public class LinkController {
             @Valid @RequestBody CreateLinkRequest request
     ) {
         return linkService.create(userDetails.getId(), request);
+    }
+
+    @PatchMapping("/reorder")
+    public List<LinkResponse> reorder(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody ReorderLinksRequest request
+    ) {
+        return linkService.reorder(userDetails.getId(), request);
     }
 
     @PatchMapping("/{id}")

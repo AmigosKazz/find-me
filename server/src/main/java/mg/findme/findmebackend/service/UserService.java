@@ -49,6 +49,12 @@ public class UserService {
             String value = request.bio().trim();
             managed.setBio(value.isEmpty() ? null : value);
         }
+        if (request.socials() != null) {
+            managed.setSocials(request.socials());
+        }
+        if (request.theme() != null) {
+            managed.setTheme(request.theme());
+        }
         return toUserInfo(managed);
     }
 
@@ -101,7 +107,9 @@ public class UserService {
                 user.getRole(),
                 user.getDisplayName(),
                 user.getBio(),
-                user.getAvatarUrl()
+                user.getAvatarUrl(),
+                user.getSocials(),
+                user.getTheme()
         );
     }
 }

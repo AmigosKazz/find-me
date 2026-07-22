@@ -9,7 +9,7 @@ import SocialIconsRow from "@/components/admin/SocialIconsRow";
 import TitleBioModal from "@/components/admin/TitleBioModal";
 import { useAdmin } from "../AdminContext";
 import { api, type LinkItem } from "@/lib/api";
-import { setSocial, getSocial, type NetworkConfig, type SocialLinks } from "@/lib/social";
+import type { NetworkConfig } from "@/lib/social";
 
 function PlusIcon() {
   return (
@@ -24,19 +24,33 @@ export default function LinksPage() {
   const avatar = user.avatarUrl;
   const [bioOpen, setBioOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [socialLinks, setSocialLinks] = useState<SocialLinks>({});
+  const socialLinks = user.socials ?? {};
   const [socialNetwork, setSocialNetwork] = useState<NetworkConfig | null>(null);
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [addLinkOpen, setAddLinkOpen] = useState(false);
   const [editLink, setEditLink] = useState<LinkItem | null>(null);
-
-  useEffect(() => {
-    setSocialLinks(getSocial(user.id));
-  }, [user.id]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   useEffect(() => {
     api.links.list().then(setLinks).catch(() => setLinks([]));
   }, []);
+
+  function saveSocials(next: Record<string, string>) {
+    api.updateProfile({ socials: next }).then(setUser).catch(() => {});
+  }
+
+  function onDrop(target: number) {
+    if (dragIndex === null || dragIndex === target) {
+      setDragIndex(null);
+      return;
+    }
+    const next = [...links];
+    const [moved] = next.splice(dragIndex, 1);
+    next.splice(target, 0, moved);
+    setLinks(next);
+    setDragIndex(null);
+    api.links.reorder(next.map((l) => l.id)).then(setLinks).catch(() => {});
+  }
 
   function upsertLink(saved: LinkItem) {
     setLinks((prev) => {
@@ -112,14 +126,25 @@ export default function LinksPage() {
 
         {links.length > 0 && (
           <div className="mt-6 flex flex-col gap-3">
-            {links.map((link) => (
-              <LinkCard
+            {links.map((link, i) => (
+              <div
                 key={link.id}
-                link={link}
-                onEdit={openEdit}
-                onChanged={upsertLink}
-                onDeleted={(id) => setLinks((prev) => prev.filter((l) => l.id !== id))}
-              />
+                draggable
+                onDragStart={() => setDragIndex(i)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => onDrop(i)}
+                onDragEnd={() => setDragIndex(null)}
+                className={`cursor-grab transition-opacity active:cursor-grabbing ${
+                  dragIndex === i ? "opacity-40" : ""
+                }`}
+              >
+                <LinkCard
+                  link={link}
+                  onEdit={openEdit}
+                  onChanged={upsertLink}
+                  onDeleted={(id) => setLinks((prev) => prev.filter((l) => l.id !== id))}
+                />
+              </div>
             ))}
           </div>
         )}
@@ -163,16 +188,11 @@ export default function LinksPage() {
         network={socialNetwork}
         currentValue={socialNetwork ? socialLinks[socialNetwork.id] : undefined}
         onClose={() => setSocialNetwork(null)}
-        onSave={(id, value) => {
-          const next = { ...socialLinks, [id]: value };
-          setSocialLinks(next);
-          setSocial(user.id, next);
-        }}
+        onSave={(id, value) => saveSocials({ ...socialLinks, [id]: value })}
         onRemove={(id) => {
           const next = { ...socialLinks };
           delete next[id];
-          setSocialLinks(next);
-          setSocial(user.id, next);
+          saveSocials(next);
         }}
       />
     </div>

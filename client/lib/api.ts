@@ -1,4 +1,7 @@
 import { getToken } from "./auth";
+import type { ThemeConfig } from "./theme";
+
+export type Socials = Record<string, string>;
 
 export type UserInfo = {
   id: string;
@@ -8,6 +11,20 @@ export type UserInfo = {
   displayName: string | null;
   bio: string | null;
   avatarUrl: string | null;
+  socials: Socials;
+  theme: ThemeConfig;
+};
+
+export type PublicLink = { title: string; url: string };
+
+export type PublicProfile = {
+  username: string;
+  displayName: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  socials: Socials;
+  theme: ThemeConfig;
+  links: PublicLink[];
 };
 
 export type AuthResponse = {
@@ -104,11 +121,19 @@ export const api = {
 
   me: () => request<AuthResponse>("/auth/me"),
 
-  updateProfile: (data: { displayName?: string | null; bio?: string | null }) =>
+  updateProfile: (data: {
+    displayName?: string | null;
+    bio?: string | null;
+    socials?: Socials;
+    theme?: ThemeConfig;
+  }) =>
     request<UserInfo>("/users/me", {
       method: "PATCH",
       body: JSON.stringify(data),
     }),
+
+  publicProfile: (username: string) =>
+    request<PublicProfile>(`/public/${encodeURIComponent(username)}`),
 
   uploadAvatar: (file: File) => {
     const form = new FormData();
@@ -125,6 +150,8 @@ export const api = {
     update: (id: string, data: { title?: string; url?: string; active?: boolean }) =>
       request<LinkItem>(`/links/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
     remove: (id: string) => request<void>(`/links/${id}`, { method: "DELETE" }),
+    reorder: (ids: string[]) =>
+      request<LinkItem[]>("/links/reorder", { method: "PATCH", body: JSON.stringify({ ids }) }),
   },
 };
 
