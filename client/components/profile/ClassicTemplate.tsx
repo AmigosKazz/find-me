@@ -3,7 +3,7 @@
 import type { PublicProfile } from "@/lib/api";
 import { buttonStyle, pageBackgroundStyle, resolveTheme } from "@/lib/theme";
 import FontLoader from "./FontLoader";
-import { Avatar, Ext, FindMeBadge, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, profileBits, ShareButton, SocialRow } from "./shared";
 
 export default function ClassicTemplate({ profile }: { profile: PublicProfile }) {
   const t = resolveTheme(profile.theme);
@@ -28,6 +28,12 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
           <div aria-hidden className="pointer-events-none absolute inset-0" style={t.background.overlay} />
         )}
 
+        <ShareButton
+          username={profile.username}
+          tone={t.dark ? "dark" : "light"}
+          className="absolute right-4 top-4 z-10"
+        />
+
         <div className="relative flex flex-1 flex-col items-center px-6 pb-16 pt-16 sm:pt-20">
           <div className="flex w-full animate-[fadeUp_0.5s_ease-out] flex-col items-center">
             <Avatar
@@ -42,14 +48,22 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             />
 
             <h1
-              className="mt-5 text-center text-xl font-bold"
+              className="mt-5 text-center text-2xl font-bold tracking-tight"
               style={{ color: t.titleColor, fontFamily: t.titleFontFamily }}
             >
               {name}
             </h1>
+            {profile.displayName && (
+              <p
+                className="mt-1 text-center text-sm font-medium"
+                style={{ color: t.subTextColor }}
+              >
+                @{profile.username}
+              </p>
+            )}
             {profile.bio && (
               <p
-                className="mt-2 max-w-sm text-center text-sm leading-relaxed"
+                className="mt-3 max-w-sm text-center text-[15px] leading-relaxed"
                 style={{ color: t.subTextColor }}
               >
                 {profile.bio}

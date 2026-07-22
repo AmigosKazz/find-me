@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { PublicProfile } from "@/lib/api";
 import { NETWORKS } from "@/components/admin/socialNetworks";
 
@@ -111,6 +111,63 @@ export function FindMeBadge({
       </span>
       find-me
     </Link>
+  );
+}
+
+/** Share the current page via the native share sheet, falling back to copy. */
+export function ShareButton({
+  username,
+  tone = "light",
+  className = "",
+}: {
+  username: string;
+  tone?: "light" | "dark";
+  className?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  async function share() {
+    const url =
+      typeof window !== "undefined" ? window.location.href : `https://find-me/${username}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: `@${username} · find-me`, url });
+        return;
+      } catch {
+        /* user dismissed — fall through to copy */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard unavailable */
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={share}
+      aria-label="Share this page"
+      className={`grid size-10 place-items-center rounded-full backdrop-blur transition-transform duration-200 hover:scale-105 active:scale-95 [&>svg]:size-[18px] ${
+        tone === "dark"
+          ? "bg-white/15 text-white ring-1 ring-white/20"
+          : "bg-black/[0.06] text-ink ring-1 ring-black/5"
+      } ${className}`}
+    >
+      {copied ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m5 12 4.5 4.5L19 7" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 15V3m0 0 4 4m-4-4L8 7" />
+          <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7" />
+        </svg>
+      )}
+    </button>
   );
 }
 
