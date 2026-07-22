@@ -17,7 +17,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
       <FontLoader ids={[t.pageFontId, t.titleFontId]} />
       {/* Framed page — rounded, bordered card on desktop; full-bleed on mobile. */}
       <div
-        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-[2.4rem] sm:border sm:shadow-2xl"
+        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden sm:mt-6 sm:min-h-[calc(100dvh-1.5rem)] sm:rounded-t-[2.4rem] sm:border sm:border-b-0 sm:shadow-2xl"
         style={{
           ...pageBackgroundStyle(t),
           fontFamily: t.pageFontFamily,
@@ -53,17 +53,9 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             >
               {name}
             </h1>
-            {profile.displayName && (
-              <p
-                className="mt-1 text-center text-sm font-medium"
-                style={{ color: t.subTextColor }}
-              >
-                @{profile.username}
-              </p>
-            )}
             {profile.bio && (
               <p
-                className="mt-3 max-w-sm text-center text-[15px] leading-relaxed"
+                className="mt-2.5 max-w-sm text-center text-sm leading-relaxed"
                 style={{ color: t.subTextColor }}
               >
                 {profile.bio}
