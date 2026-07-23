@@ -52,6 +52,13 @@ export type AuthResponse = {
   user: UserInfo;
 };
 
+export type LinkPreview = {
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  siteName: string | null;
+};
+
 export type EventType = "view" | "click";
 export type Granularity = "daily" | "weekly" | "monthly";
 
@@ -247,6 +254,9 @@ export const api = {
       form.append("file", file);
       return request<{ url: string }>("/links/uploads", { method: "POST", body: form });
     },
+    /** Fetch Open Graph metadata for a pasted URL. Fields are null when unavailable. */
+    unfurl: (url: string) =>
+      request<LinkPreview>(`/links/unfurl?url=${encodeURIComponent(url)}`),
   },
 
   insights: {

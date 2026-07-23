@@ -1,0 +1,256 @@
+package mg.findme.findmebackend.service;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.URI;
+import java.util.UUID;
+import mg.findme.findmebackend.model.dto.LinkPreviewResponse;
+import org.jsoup.Connection;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * Fetches a pasted URL, extracts its Open Graph / Twitter Card metadata and
+ * re-hosts the preview image on R2 so the stored thumbnail is a stable https URL.
+ *
+ * <p>The target URL is attacker-controlled, so every request (including image
+ * downloads and each redirect hop) is validated against an SSRF allow-list:
+ * only http/https on ports 80/443 toward public IP addresses are permitted.
+ * Any failure degrades gracefully to an empty preview — the caller keeps its
+ * manual fallbacks (e.g. uploading a thumbnail by hand for Facebook/Instagram).
+ */
+@Service
+public class LinkPreviewService {
+
+    private static final Logger log = LoggerFactory.getLogger(LinkPreviewService.class);
+
+    private static final String USER_AGENT =
+            "Mozilla/5.0 (compatible; find-me-unfurl/1.0; +https://find-me)";
+    private static final int TIMEOUT_MS = 5000;
+    private static final int MAX_HTML_BYTES = 1_500_000;
+    private static final int MAX_REDIRECTS = 3;
+    private static final int MAX_URL_LENGTH = 2048;
+
+    private final MediaStorageService mediaStorageService;
+
+    public LinkPreviewService(MediaStorageService mediaStorageService) {
+        this.mediaStorageService = mediaStorageService;
+    }
+
+    public LinkPreviewResponse preview(UUID userId, String rawUrl) {
+        String url = normalize(rawUrl);
+        if (url == null) {
+            return LinkPreviewResponse.empty();
+        }
+        try {
+            Connection.Response resp = fetch(url, false);
+            String contentType = resp.contentType();
+            if (resp.statusCode() != 200
+                    || contentType == null
+                    || !(contentType.contains("text/html") || contentType.contains("application/xhtml"))) {
+                return LinkPreviewResponse.empty();
+            }
+            Document doc = resp.parse();
+            String finalUrl = resp.url().toString();
+
+            String title = clean(firstNonBlank(
+                    ogContent(doc, "og:title"), ogContent(doc, "twitter:title"), doc.title()), 120);
+            String description = clean(firstNonBlank(
+                    ogContent(doc, "og:description"), ogContent(doc, "twitter:description"),
+                    ogContent(doc, "description")), 300);
+            String siteName = clean(ogContent(doc, "og:site_name"), 120);
+
+            String rawImage = firstNonBlank(
+                    ogContent(doc, "og:image"), ogContent(doc, "og:image:url"),
+                    ogContent(doc, "twitter:image"), ogContent(doc, "twitter:image:src"));
+            String image = null;
+            if (rawImage != null) {
+                String absolute = toAbsolute(finalUrl, rawImage);
+                if (absolute != null) {
+                    image = rehostImage(userId, absolute);
+                }
+            }
+            return new LinkPreviewResponse(title, description, image, siteName);
+        } catch (BlockedUrlException e) {
+            log.debug("Blocked unfurl target {}: {}", url, e.getMessage());
+            return LinkPreviewResponse.empty();
+        } catch (Exception e) {
+            log.debug("Failed to unfurl {}: {}", url, e.toString());
+            return LinkPreviewResponse.empty();
+        }
+    }
+
+    /** Downloads a remote image (SSRF-checked) and re-uploads it to R2, or null on any failure. */
+    private String rehostImage(UUID userId, String imageUrl) {
+        try {
+            Connection.Response resp = fetch(imageUrl, true);
+            if (resp.statusCode() != 200) {
+                return null;
+            }
+            String contentType = resp.contentType();
+            if (contentType != null) {
+                contentType = contentType.split(";")[0].trim().toLowerCase();
+            }
+            if ("image/jpg".equals(contentType)) {
+                contentType = "image/jpeg";
+            }
+            if (!mediaStorageService.isSupportedImageType(contentType)) {
+                return null;
+            }
+            byte[] bytes = resp.bodyAsBytes();
+            if (bytes.length == 0 || bytes.length > mediaStorageService.maxImageBytes()) {
+                return null;
+            }
+            return mediaStorageService.uploadImageBytes(userId, bytes, contentType, "unfurl");
+        } catch (Exception e) {
+            log.debug("Failed to re-host preview image {}: {}", imageUrl, e.toString());
+            return null;
+        }
+    }
+
+    /** Fetches a URL, manually following (and re-validating) up to {@link #MAX_REDIRECTS} redirects. */
+    private Connection.Response fetch(String url, boolean binary) throws IOException {
+        String current = url;
+        for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
+            URI uri = URI.create(current);
+            assertFetchable(uri);
+            Connection.Response resp = Jsoup.connect(current)
+                    .userAgent(USER_AGENT)
+                    .header("Accept", binary
+                            ? "image/*"
+                            : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                    .timeout(TIMEOUT_MS)
+                    .maxBodySize(binary ? (int) (mediaStorageService.maxImageBytes() + 1024) : MAX_HTML_BYTES)
+                    .followRedirects(false)
+                    .ignoreHttpErrors(true)
+                    .ignoreContentType(binary)
+                    .execute();
+            int code = resp.statusCode();
+            if (code >= 300 && code < 400) {
+                String location = resp.header("Location");
+                if (location == null || location.isBlank()) {
+                    return resp;
+                }
+                current = uri.resolve(location).toString();
+                continue;
+            }
+            return resp;
+        }
+        throw new IOException("Too many redirects");
+    }
+
+    // -------- SSRF guard --------
+
+    private void assertFetchable(URI uri) {
+        String scheme = uri.getScheme();
+        if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+            throw new BlockedUrlException("scheme not allowed");
+        }
+        int port = uri.getPort();
+        if (port != -1 && port != 80 && port != 443) {
+            throw new BlockedUrlException("port not allowed");
+        }
+        String host = uri.getHost();
+        if (host == null || host.isBlank()) {
+            throw new BlockedUrlException("missing host");
+        }
+        try {
+            for (InetAddress address : InetAddress.getAllByName(host)) {
+                if (isBlockedAddress(address)) {
+                    throw new BlockedUrlException("private or reserved address");
+                }
+            }
+        } catch (IOException e) {
+            throw new BlockedUrlException("host resolution failed");
+        }
+    }
+
+    private static boolean isBlockedAddress(InetAddress address) {
+        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress() || address.isMulticastAddress()) {
+            return true;
+        }
+        byte[] b = address.getAddress();
+        if (b.length == 16 && (b[0] & 0xfe) == 0xfc) {
+            return true; // IPv6 unique local fc00::/7
+        }
+        if (b.length == 4 && (b[0] & 0xff) == 100 && (b[1] & 0xc0) == 0x40) {
+            return true; // IPv4 CGNAT 100.64.0.0/10
+        }
+        return false;
+    }
+
+    private static final class BlockedUrlException extends RuntimeException {
+        BlockedUrlException(String message) {
+            super(message);
+        }
+    }
+
+    // -------- parsing helpers --------
+
+    private static String ogContent(Document doc, String key) {
+        Element el = doc.selectFirst("meta[property=\"" + key + "\"]");
+        if (el == null) {
+            el = doc.selectFirst("meta[name=\"" + key + "\"]");
+        }
+        if (el == null) {
+            return null;
+        }
+        String content = el.attr("content").trim();
+        return content.isEmpty() ? null : content;
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    private static String clean(String value, int max) {
+        if (value == null) {
+            return null;
+        }
+        String cleaned = value.replaceAll("\\s+", " ").trim();
+        if (cleaned.isEmpty()) {
+            return null;
+        }
+        return cleaned.length() > max ? cleaned.substring(0, max).trim() : cleaned;
+    }
+
+    private static String normalize(String rawUrl) {
+        if (rawUrl == null) {
+            return null;
+        }
+        String url = rawUrl.trim();
+        if (url.isEmpty() || url.length() > MAX_URL_LENGTH) {
+            return null;
+        }
+        if (!url.matches("(?i)^https?://.*")) {
+            url = "https://" + url;
+        }
+        try {
+            URI uri = URI.create(url);
+            if (uri.getHost() == null) {
+                return null;
+            }
+            return url;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static String toAbsolute(String baseUrl, String maybeRelative) {
+        try {
+            return URI.create(baseUrl).resolve(maybeRelative).toString();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+}

@@ -4,11 +4,13 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import mg.findme.findmebackend.model.dto.CreateLinkRequest;
+import mg.findme.findmebackend.model.dto.LinkPreviewResponse;
 import mg.findme.findmebackend.model.dto.LinkResponse;
 import mg.findme.findmebackend.model.dto.ReorderLinksRequest;
 import mg.findme.findmebackend.model.dto.UpdateLinkRequest;
 import mg.findme.findmebackend.model.dto.UploadResponse;
 import mg.findme.findmebackend.security.CustomUserDetails;
+import mg.findme.findmebackend.service.LinkPreviewService;
 import mg.findme.findmebackend.service.LinkService;
 import mg.findme.findmebackend.service.MediaStorageService;
 import org.springframework.http.HttpStatus;
@@ -31,10 +33,16 @@ public class LinkController {
 
     private final LinkService linkService;
     private final MediaStorageService mediaStorageService;
+    private final LinkPreviewService linkPreviewService;
 
-    public LinkController(LinkService linkService, MediaStorageService mediaStorageService) {
+    public LinkController(
+            LinkService linkService,
+            MediaStorageService mediaStorageService,
+            LinkPreviewService linkPreviewService
+    ) {
         this.linkService = linkService;
         this.mediaStorageService = mediaStorageService;
+        this.linkPreviewService = linkPreviewService;
     }
 
     @GetMapping
@@ -57,6 +65,14 @@ public class LinkController {
             @RequestParam("file") MultipartFile file
     ) {
         return new UploadResponse(mediaStorageService.uploadImage(userDetails.getId(), file, "blocks"));
+    }
+
+    @GetMapping("/unfurl")
+    public LinkPreviewResponse unfurl(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam("url") String url
+    ) {
+        return linkPreviewService.preview(userDetails.getId(), url);
     }
 
     @PatchMapping("/reorder")

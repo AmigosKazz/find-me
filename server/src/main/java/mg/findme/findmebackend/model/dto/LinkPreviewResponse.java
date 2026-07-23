@@ -1,0 +1,17 @@
+package mg.findme.findmebackend.model.dto;
+
+/**
+ * Open Graph / link-unfurl metadata for a pasted URL. Any field may be null when
+ * the target page omits it or is unreachable — the frontend treats nulls as
+ * "no preview" and keeps its manual fallbacks.
+ */
+public record LinkPreviewResponse(
+        String title,
+        String description,
+        String image,
+        String siteName
+) {
+    public static LinkPreviewResponse empty() {
+        return new LinkPreviewResponse(null, null, null, null);
+    }
+}

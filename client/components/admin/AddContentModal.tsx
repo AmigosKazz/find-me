@@ -94,8 +94,10 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
   const [address, setAddress] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [fetchingPreview, setFetchingPreview] = useState(false);
   const thumbInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const previewReq = useRef(0);
 
   // Reset the form whenever the modal (re)opens — done during render per
   // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
@@ -135,6 +137,34 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
       document.body.style.overflow = "";
     };
   }, [open, onClose]);
+
+  // Auto-fetch Open Graph metadata for a pasted link (debounced). Only fills
+  // empty/auto-derived fields so it never clobbers what the user typed, and
+  // stays silent on failure — the manual thumbnail upload remains the fallback.
+  useEffect(() => {
+    if (!open || isEdit || view !== "link") return;
+    const raw = url.trim();
+    if (!looksLikeUrl(raw)) return;
+    const reqId = ++previewReq.current;
+    const timer = setTimeout(async () => {
+      setFetchingPreview(true);
+      try {
+        const meta = await api.links.unfurl(raw);
+        if (previewReq.current !== reqId) return;
+        const img = meta.image;
+        if (img) setThumbnail((cur) => cur ?? img);
+        const fetchedTitle = meta.title;
+        if (fetchedTitle) {
+          setTitle((cur) => (cur.trim() === "" || cur === titleFromUrl(raw) ? fetchedTitle : cur));
+        }
+      } catch {
+        /* fallback: keep manual entry */
+      } finally {
+        if (previewReq.current === reqId) setFetchingPreview(false);
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [open, isEdit, view, url]);
 
   if (!open) return null;
 
@@ -449,12 +479,14 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
                     className="grid size-14 place-items-center rounded-xl border border-dashed border-ink/20 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
                     aria-label="Add thumbnail"
                   >
-                    {uploadingCount > 0 ? <Spinner /> : <PlusIcon />}
+                    {uploadingCount > 0 || fetchingPreview ? <Spinner /> : <PlusIcon />}
                   </button>
                 )}
                 <div>
                   <p className="text-xs font-semibold text-ink">Thumbnail</p>
-                  <p className="text-[11px] text-ink-soft">Optional · shown next to your link</p>
+                  <p className="text-[11px] text-ink-soft">
+                    {fetchingPreview ? "Finding a preview…" : "Optional · shown next to your link"}
+                  </p>
                 </div>
               </div>
             )}

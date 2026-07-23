@@ -31,19 +31,44 @@ public class MediaStorageService {
         this.r2Properties = r2Properties;
     }
 
+    public boolean isSupportedImageType(String contentType) {
+        return contentType != null && ALLOWED_TYPES.contains(contentType);
+    }
+
+    public long maxImageBytes() {
+        return MAX_IMAGE_BYTES;
+    }
+
     /** Validates and uploads an image to R2, returning its public URL. */
     public String uploadImage(UUID userId, MultipartFile file, String folder) {
         String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
+        if (!isSupportedImageType(contentType)) {
             throw new InvalidUploadException("Unsupported image type. Use JPEG, PNG or WebP.");
         }
         if (file.getSize() > MAX_IMAGE_BYTES) {
             throw new InvalidUploadException("Image must be 5 MB or smaller.");
         }
-        return put(userId, file, folder, contentType);
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new InvalidUploadException("Could not read the uploaded file.");
+        }
+        return put(userId, bytes, folder, contentType);
     }
 
-    private String put(UUID userId, MultipartFile file, String folder, String contentType) {
+    /** Validates and uploads raw image bytes (e.g. a fetched remote image) to R2. */
+    public String uploadImageBytes(UUID userId, byte[] bytes, String contentType, String folder) {
+        if (!isSupportedImageType(contentType)) {
+            throw new InvalidUploadException("Unsupported image type. Use JPEG, PNG or WebP.");
+        }
+        if (bytes.length > MAX_IMAGE_BYTES) {
+            throw new InvalidUploadException("Image must be 5 MB or smaller.");
+        }
+        return put(userId, bytes, folder, contentType);
+    }
+
+    private String put(UUID userId, byte[] bytes, String folder, String contentType) {
         if (r2Properties.publicAvatarsBaseUrl() == null || r2Properties.publicAvatarsBaseUrl().isBlank()) {
             throw new InvalidUploadException("Media storage is not configured yet.");
         }
@@ -52,18 +77,14 @@ public class MediaStorageService {
                 ? userId + "/" + UUID.randomUUID() + ext
                 : userId + "/" + folder + "/" + UUID.randomUUID() + ext;
 
-        try {
-            r2Client.putObject(
-                    PutObjectRequest.builder()
-                            .bucket(r2Properties.bucketAvatars())
-                            .key(key)
-                            .contentType(contentType)
-                            .contentLength(file.getSize())
-                            .build(),
-                    RequestBody.fromBytes(file.getBytes()));
-        } catch (IOException e) {
-            throw new InvalidUploadException("Could not read the uploaded file.");
-        }
+        r2Client.putObject(
+                PutObjectRequest.builder()
+                        .bucket(r2Properties.bucketAvatars())
+                        .key(key)
+                        .contentType(contentType)
+                        .contentLength((long) bytes.length)
+                        .build(),
+                RequestBody.fromBytes(bytes));
 
         return r2Properties.publicAvatarsBaseUrl() + "/" + key;
     }
