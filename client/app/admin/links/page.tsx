@@ -74,7 +74,7 @@ export default function LinksPage() {
 
   const previewLinks = links
     .filter((l) => l.active)
-    .map((l) => ({ title: l.title, url: l.url, type: l.type, data: l.data }));
+    .map((l) => ({ id: l.id, title: l.title, url: l.url, type: l.type, data: l.data }));
 
   return (
     <div className="flex h-full flex-col lg:flex-row lg:overflow-hidden">

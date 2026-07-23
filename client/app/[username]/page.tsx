@@ -33,6 +33,24 @@ export default function PublicProfilePage({
     };
   }, [username]);
 
+  useEffect(() => {
+    if (status !== "ready" || !profile) return;
+    api.track({ username: profile.username, type: "view" });
+
+    const idByHref = new Map<string, string>();
+    for (const link of profile.links) {
+      if (link.url) idByHref.set(link.url, link.id);
+    }
+    function onClick(e: MouseEvent) {
+      const anchor = (e.target as HTMLElement | null)?.closest("a");
+      if (!anchor) return;
+      const linkId = idByHref.get(anchor.getAttribute("href") ?? "") ?? idByHref.get(anchor.href);
+      if (linkId) api.track({ username: profile!.username, type: "click", linkId });
+    }
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [status, profile]);
+
   if (status === "loading") {
     return (
       <main className="grid min-h-dvh place-items-center bg-cream">
