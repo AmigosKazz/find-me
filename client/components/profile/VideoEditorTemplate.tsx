@@ -51,7 +51,7 @@ export default function VideoEditorTemplate({ profile }: { profile: PublicProfil
           </div>
         </header>
         {profile.bio && (
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/60">{profile.bio}</p>
+          <p className="mt-4 max-w-lg text-sm font-semibold leading-relaxed text-white/60">{profile.bio}</p>
         )}
 
         <SocialRow

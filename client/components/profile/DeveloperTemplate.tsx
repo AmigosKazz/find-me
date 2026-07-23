@@ -64,7 +64,7 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
               </p>
             )}
             {profile.bio && (
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-white/65">{profile.bio}</p>
+              <p className="mt-2 max-w-md text-sm font-semibold leading-relaxed text-white/65">{profile.bio}</p>
             )}
           </div>
         </header>

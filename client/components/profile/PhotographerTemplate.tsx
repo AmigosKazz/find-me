@@ -28,7 +28,7 @@ export default function PhotographerTemplate({ profile }: { profile: PublicProfi
             {name}
           </h1>
           {profile.bio && (
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#f2efe9]/60">{profile.bio}</p>
+            <p className="mt-4 max-w-md text-sm font-semibold leading-relaxed text-[#f2efe9]/60">{profile.bio}</p>
           )}
           <div className="mt-6 flex items-center gap-4">
             <Avatar

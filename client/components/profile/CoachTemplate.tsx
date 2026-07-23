@@ -45,7 +45,7 @@ export default function CoachTemplate({ profile }: { profile: PublicProfile }) {
             <p className="mt-1 text-sm font-bold uppercase tracking-[0.18em] text-forest">{d.tagline}</p>
           )}
           {profile.bio && (
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-soft">{profile.bio}</p>
+            <p className="mt-3 max-w-md text-[15px] font-semibold leading-relaxed text-ink-soft">{profile.bio}</p>
           )}
 
           {booking && (
