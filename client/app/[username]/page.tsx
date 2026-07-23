@@ -35,6 +35,7 @@ export default function PublicProfilePage({
 
   useEffect(() => {
     if (status !== "ready" || !profile) return;
+    document.title = `@${profile.username} · find-me`;
     api.track({ username: profile.username, type: "view" });
 
     const idByHref = new Map<string, string>();

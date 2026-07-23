@@ -19,9 +19,14 @@ public class MediaStorageService {
     private static final Map<String, String> MIME_TO_EXT = Map.of(
             "image/jpeg", ".jpg",
             "image/png", ".png",
-            "image/webp", ".webp"
+            "image/webp", ".webp",
+            "video/mp4", ".mp4",
+            "video/webm", ".webm"
     );
+    private static final Set<String> ALLOWED_MEDIA_TYPES =
+            Set.of("image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm");
     private static final long MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+    private static final long MAX_MEDIA_BYTES = 25L * 1024 * 1024;
 
     private final S3Client r2Client;
     private final R2Properties r2Properties;
@@ -33,9 +38,6 @@ public class MediaStorageService {
 
     /** Validates and uploads an image to R2, returning its public URL. */
     public String uploadImage(UUID userId, MultipartFile file, String folder) {
-        if (r2Properties.publicAvatarsBaseUrl() == null || r2Properties.publicAvatarsBaseUrl().isBlank()) {
-            throw new InvalidUploadException("Photo storage is not configured yet.");
-        }
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
             throw new InvalidUploadException("Unsupported image type. Use JPEG, PNG or WebP.");
@@ -43,8 +45,26 @@ public class MediaStorageService {
         if (file.getSize() > MAX_IMAGE_BYTES) {
             throw new InvalidUploadException("Image must be 5 MB or smaller.");
         }
+        return put(userId, file, folder, contentType);
+    }
 
-        String ext = MIME_TO_EXT.getOrDefault(contentType, ".jpg");
+    /** Validates and uploads a wallpaper image or video to R2, returning its public URL. */
+    public String uploadMedia(UUID userId, MultipartFile file, String folder) {
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_MEDIA_TYPES.contains(contentType)) {
+            throw new InvalidUploadException("Unsupported file. Use an image (JPEG, PNG, WebP) or video (MP4, WebM).");
+        }
+        if (file.getSize() > MAX_MEDIA_BYTES) {
+            throw new InvalidUploadException("File must be 25 MB or smaller.");
+        }
+        return put(userId, file, folder, contentType);
+    }
+
+    private String put(UUID userId, MultipartFile file, String folder, String contentType) {
+        if (r2Properties.publicAvatarsBaseUrl() == null || r2Properties.publicAvatarsBaseUrl().isBlank()) {
+            throw new InvalidUploadException("Media storage is not configured yet.");
+        }
+        String ext = MIME_TO_EXT.getOrDefault(contentType, ".bin");
         String key = folder == null || folder.isBlank()
                 ? userId + "/" + UUID.randomUUID() + ext
                 : userId + "/" + folder + "/" + UUID.randomUUID() + ext;

@@ -93,6 +93,45 @@ export function ColorField({
   );
 }
 
+/** Labeled range slider returning a 0–1 value, shown as a percentage. */
+export function Slider({
+  label,
+  hint,
+  value,
+  onChange,
+  min = 0,
+  max = 1,
+  step = 0.01,
+}: {
+  label: string;
+  hint?: string;
+  value: number;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+}) {
+  return (
+    <div className="py-3.5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-ink">{label}</p>
+        <span className="font-mono text-xs text-ink-soft">{Math.round(value * 100)}%</span>
+      </div>
+      {hint && <p className="mt-0.5 text-xs text-ink-soft">{hint}</p>}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/10 accent-ink"
+        aria-label={label}
+      />
+    </div>
+  );
+}
+
 export function Toggle({
   checked,
   onChange,
@@ -109,12 +148,12 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${
+      className={`relative h-6 w-11 shrink-0 rounded-full p-0 transition-colors duration-200 ${
         checked ? "bg-ink" : "bg-ink/15"
       }`}
     >
       <span
-        className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ${
+        className={`absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ${
           checked ? "translate-x-[22px]" : "translate-x-0.5"
         }`}
       />

@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FONTS, FONT_CATEGORIES, fontStack, getFont, type FontCategory } from "@/lib/fonts";
 import FontLoader from "@/components/profile/FontLoader";
+import { api, ApiError } from "@/lib/api";
 import {
   PRESETS,
   getPreset,
   presetSwatch,
+  type BackgroundEffect,
   type BackgroundType,
   type ButtonCorner,
   type ButtonShadow,
@@ -21,7 +23,7 @@ import {
   FieldBlock,
   OptionCards,
   Segmented,
-  TextInput,
+  Slider,
   Toggle,
   type Option,
 } from "./controls";
@@ -92,7 +94,7 @@ const BG_TYPES: Option<BackgroundType>[] = [
   { id: "gradient", label: "Gradient" },
   { id: "blur", label: "Blur" },
   { id: "pattern", label: "Pattern" },
-  { id: "image", label: "Image" },
+  { id: "image", label: "Media" },
 ];
 
 const PATTERNS: Option<PatternId>[] = [
@@ -101,6 +103,13 @@ const PATTERNS: Option<PatternId>[] = [
   { id: "graph", label: "Graph" },
   { id: "stripes", label: "Stripes" },
   { id: "waves", label: "Waves" },
+];
+
+const EFFECTS: Option<BackgroundEffect>[] = [
+  { id: "none", label: "None" },
+  { id: "mono", label: "Mono" },
+  { id: "blur", label: "Blur" },
+  { id: "halftone", label: "Halftone" },
 ];
 
 export function WallpaperPanel({ theme, patch }: PanelProps) {
@@ -145,16 +154,153 @@ export function WallpaperPanel({ theme, patch }: PanelProps) {
       )}
 
       {type === "image" && (
-        <FieldBlock label="Image URL" hint="Paste a link to a hosted image (jpg, png, webp).">
-          <TextInput
-            type="url"
-            placeholder="https://…/wallpaper.jpg"
-            value={theme.backgroundImageUrl ?? ""}
-            onChange={(v) => patch({ backgroundImageUrl: v })}
-          />
-        </FieldBlock>
+        <>
+          <FieldBlock
+            label="Media"
+            hint="Upload an image or short video from your device — no link needed."
+          >
+            <MediaUpload
+              imageUrl={theme.backgroundImageUrl ?? null}
+              videoUrl={theme.backgroundVideoUrl ?? null}
+              onUploaded={(url, kind) =>
+                patch(
+                  kind === "video"
+                    ? { backgroundVideoUrl: url, backgroundImageUrl: null }
+                    : { backgroundImageUrl: url, backgroundVideoUrl: null },
+                )
+              }
+              onClear={() => patch({ backgroundImageUrl: null, backgroundVideoUrl: null })}
+            />
+          </FieldBlock>
+
+          {(theme.backgroundImageUrl || theme.backgroundVideoUrl) && (
+            <>
+              <FieldBlock label="Effect" hint="A visual filter applied to your media.">
+                <OptionCards
+                  columns={4}
+                  options={EFFECTS}
+                  value={theme.backgroundEffect ?? "none"}
+                  onChange={(v) => patch({ backgroundEffect: v })}
+                />
+              </FieldBlock>
+
+              <ColorField
+                label="Tint"
+                hint="Improves text visibility and helps make your content more accessible."
+                value={theme.backgroundTint ?? (p.dark ? "#000000" : "#ffffff")}
+                onChange={(v) => patch({ backgroundTint: v })}
+              />
+              <Slider
+                label="Tint strength"
+                value={theme.backgroundTintStrength ?? 0}
+                onChange={(v) => patch({ backgroundTintStrength: v })}
+              />
+
+              <Field label="Grain" hint="Add a subtle grain texture over the background.">
+                <Toggle
+                  checked={Boolean(theme.backgroundGrain)}
+                  onChange={(on) => patch({ backgroundGrain: on })}
+                  label="Grain texture"
+                />
+              </Field>
+            </>
+          )}
+        </>
       )}
     </PanelShell>
+  );
+}
+
+// ---------------- Media upload (image or video) ----------------
+
+const MEDIA_MAX_BYTES = 25 * 1024 * 1024; // 25 MB (matches backend)
+
+function MediaUpload({
+  imageUrl,
+  videoUrl,
+  onUploaded,
+  onClear,
+}: {
+  imageUrl: string | null;
+  videoUrl: string | null;
+  onUploaded: (url: string, kind: "image" | "video") => void;
+  onClear: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const current = videoUrl ?? imageUrl;
+
+  async function onPick(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    const isVideo = file.type.startsWith("video/");
+    const isImage = file.type.startsWith("image/");
+    if (!isVideo && !isImage) {
+      setError("Choose an image or video file.");
+      return;
+    }
+    if (file.size > MEDIA_MAX_BYTES) {
+      setError("File too large — keep it under 25 MB.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { url } = await api.uploadWallpaper(file);
+      onUploaded(url, isVideo ? "video" : "image");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.body.message || "Upload failed" : "Network error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+        className="hidden"
+        onChange={(e) => onPick(e.target.files?.[0])}
+      />
+
+      {current && (
+        <div className="relative overflow-hidden rounded-xl border border-ink/10 bg-cream-2/40">
+          {videoUrl ? (
+            <video src={videoUrl} muted loop autoPlay playsInline className="h-32 w-full object-cover" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl!} alt="Wallpaper" className="h-32 w-full object-cover" />
+          )}
+        </div>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          className="h-10 flex-1 rounded-full bg-ink text-sm font-semibold text-cream transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
+        >
+          {busy ? "Uploading…" : current ? "Replace media" : "Upload image or video"}
+        </button>
+        {current && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="h-10 rounded-full border border-ink/15 px-4 text-sm font-semibold text-ink-soft transition-colors hover:border-coral hover:text-coral"
+          >
+            Remove
+          </button>
+        )}
+      </div>
+
+      {error && <p role="alert" className="text-xs font-semibold text-coral">{error}</p>}
+      <p className="text-[11px] text-ink-soft">
+        JPEG, PNG, WebP or MP4/WebM · up to 25 MB. Stored on Cloudflare R2.
+      </p>
+    </div>
   );
 }
 
@@ -424,15 +570,24 @@ export function ColorsPanel({ theme, patch }: PanelProps) {
 // ---------------- Footer ----------------
 
 export function FooterPanel({ theme, patch }: PanelProps) {
+  const p = useResolved(theme);
   return (
-    <PanelShell title="Footer" hint="Control the find-me badge on your page.">
-      <Field label="Hide find-me badge" hint="Remove the small find-me logo at the bottom.">
+    <PanelShell title="Footer" hint="Control the “Powered by Find-me” credit on your page.">
+      <Field label="Hide footer credit" hint="Remove the small “Powered by Find-me” line at the bottom.">
         <Toggle
           checked={Boolean(theme.hideBadge)}
           onChange={(on) => patch({ hideBadge: on })}
-          label="Hide find-me badge"
+          label="Hide footer credit"
         />
       </Field>
+      {!theme.hideBadge && (
+        <ColorField
+          label="Footer color"
+          hint="Pick the color of the “Powered by Find-me” text."
+          value={theme.footerColor ?? (p.dark ? "#ffffff" : "#23203a")}
+          onChange={(v) => patch({ footerColor: v })}
+        />
+      )}
     </PanelShell>
   );
 }

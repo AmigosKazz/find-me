@@ -1,7 +1,14 @@
 "use client";
 
 import type { PublicProfile } from "@/lib/api";
-import { buttonStyle, pageBackgroundStyle, resolveTheme } from "@/lib/theme";
+import {
+  backgroundFilter,
+  buttonStyle,
+  GRAIN_OVERLAY,
+  HALFTONE_OVERLAY,
+  pageBackgroundStyle,
+  resolveTheme,
+} from "@/lib/theme";
 import ContentBlocks from "./ContentBlocks";
 import FontLoader from "./FontLoader";
 import { Avatar, Ext, FindMeBadge, FRAME, profileBits, ShareButton, SocialRow } from "./shared";
@@ -9,6 +16,9 @@ import { Avatar, Ext, FindMeBadge, FRAME, profileBits, ShareButton, SocialRow } 
 export default function ClassicTemplate({ profile }: { profile: PublicProfile }) {
   const t = resolveTheme(profile.theme);
   const { name, initial, socials } = profileBits(profile);
+  const title = name.startsWith("@") ? name : `@${name}`;
+  const bg = t.background;
+  const mediaFilter = backgroundFilter(bg.effect);
 
   return (
     <main
@@ -26,8 +36,41 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
           borderColor: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)",
         }}
       >
-        {t.background.overlay && (
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={t.background.overlay} />
+        {/* Media wallpaper layers — filtered independently of the content. */}
+        {bg.video ? (
+          <video
+            aria-hidden
+            src={bg.video}
+            muted
+            loop
+            autoPlay
+            playsInline
+            className="pointer-events-none absolute inset-0 size-full object-cover"
+            style={{ filter: mediaFilter, transform: bg.effect === "blur" ? "scale(1.1)" : undefined }}
+          />
+        ) : bg.image ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bg-cover bg-center"
+            style={{
+              backgroundImage: `url('${bg.image}')`,
+              filter: mediaFilter,
+              inset: bg.effect === "blur" ? "-28px" : 0,
+            }}
+          />
+        ) : null}
+        {(bg.image || bg.video) && bg.effect === "halftone" && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={HALFTONE_OVERLAY} />
+        )}
+        {(bg.image || bg.video) && bg.tint && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: bg.tint }} />
+        )}
+        {(bg.image || bg.video) && bg.grain && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={GRAIN_OVERLAY} />
+        )}
+
+        {bg.overlay && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={bg.overlay} />
         )}
 
         <ShareButton
@@ -53,7 +96,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
               className="mt-5 text-center text-2xl font-bold tracking-tight"
               style={{ color: t.titleColor, fontFamily: t.titleFontFamily }}
             >
-              {name}
+              {title}
             </h1>
             {profile.bio && (
               <p
@@ -99,7 +142,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             )}
           </div>
 
-          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} />}
+          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.footerColor} />}
         </div>
       </div>
     </main>
