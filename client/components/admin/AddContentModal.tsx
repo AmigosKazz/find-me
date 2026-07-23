@@ -443,17 +443,29 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
             )}
 
             {view === "map" && (
-              <div className="rounded-2xl bg-ink/5 px-4 py-3">
-                <label htmlFor="content-address" className="block text-[11px] font-semibold text-ink-soft">Address or place</label>
-                <input
-                  id="content-address"
-                  type="text"
-                  maxLength={500}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Antananarivo, Madagascar"
-                  className="w-full bg-transparent text-sm font-medium text-ink outline-none"
-                />
+              <div>
+                <div className="rounded-2xl bg-ink/5 px-4 py-3">
+                  <label htmlFor="content-address" className="block text-[11px] font-semibold text-ink-soft">Address or place</label>
+                  <input
+                    id="content-address"
+                    type="text"
+                    maxLength={500}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Antananarivo, Madagascar"
+                    className="w-full bg-transparent text-sm font-medium text-ink outline-none"
+                  />
+                </div>
+                {address.toLowerCase().includes("maps.app.goo.gl") ? (
+                  <p className="mt-2 px-1 text-[11px] leading-relaxed text-coral">
+                    Short Google Maps links can&apos;t be embedded. Open the link, then copy the full
+                    map URL from the address bar — or just type the address.
+                  </p>
+                ) : (
+                  <p className="mt-2 px-1 text-[11px] leading-relaxed text-ink-soft">
+                    Type an address or place name, or paste a full Google Maps URL.
+                  </p>
+                )}
               </div>
             )}
 

@@ -22,9 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class LinkService {
 
     private final LinkRepository linkRepository;
+    private final LinkPreviewService linkPreviewService;
 
-    public LinkService(LinkRepository linkRepository) {
+    public LinkService(LinkRepository linkRepository, LinkPreviewService linkPreviewService) {
         this.linkRepository = linkRepository;
+        this.linkPreviewService = linkPreviewService;
     }
 
     public List<LinkResponse> list(UUID userId) {
@@ -104,6 +106,16 @@ public class LinkService {
         return "link".equals(type) || "booking".equals(type);
     }
 
+    private static boolean isMapsUrl(String address) {
+        String a = address.toLowerCase();
+        if (!a.matches("(?i)^https?://.*")) {
+            return false;
+        }
+        return a.contains("maps.app.goo.gl")
+                || a.contains("goo.gl/maps")
+                || (a.contains("google.") && a.contains("/maps"));
+    }
+
     private String resolveUrl(String type, String url) {
         if (!hasUrl(type)) {
             return null;
@@ -140,7 +152,20 @@ public class LinkService {
                 if (address.trim().length() > 500) {
                     throw new InvalidUploadException("Address is too long.");
                 }
-                return Map.of("address", address.trim());
+                String value = address.trim();
+                // A pasted Google Maps link can't be embedded directly — resolve full URLs
+                // to place/coordinates the Maps embed understands. Short links
+                // (maps.app.goo.gl) can't be resolved server-side, so guide the user.
+                if (isMapsUrl(value)) {
+                    String resolved = linkPreviewService.resolveMapAddress(value);
+                    if (resolved == null || resolved.isBlank()) {
+                        throw new InvalidUploadException(
+                                "This Google Maps link can't be embedded. Open it, then copy the full "
+                                        + "map URL from the address bar — or just type the address or place name.");
+                    }
+                    value = resolved.length() > 500 ? resolved.substring(0, 500) : resolved;
+                }
+                return Map.of("address", value);
             }
             case "link": {
                 Map<String, Object> out = new HashMap<>();

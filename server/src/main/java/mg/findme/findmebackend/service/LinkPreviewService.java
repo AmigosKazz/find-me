@@ -3,7 +3,11 @@ package mg.findme.findmebackend.service;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import mg.findme.findmebackend.model.dto.LinkPreviewResponse;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
@@ -84,6 +88,47 @@ public class LinkPreviewService {
             log.debug("Failed to unfurl {}: {}", url, e.toString());
             return LinkPreviewResponse.empty();
         }
+    }
+
+    /**
+     * Resolves a Google Maps URL (incl. short {@code maps.app.goo.gl} links) into a
+     * value the free Maps embed can render: the place name/address, else "lat,lng"
+     * coordinates parsed from the resolved URL. Returns null when unresolvable — the
+     * caller then keeps the original address.
+     */
+    public String resolveMapAddress(String rawUrl) {
+        String url = normalize(rawUrl);
+        if (url == null) {
+            return null;
+        }
+        // Full Maps URLs carry the location in the URL itself (coordinates or /place/),
+        // so we parse them offline — reliable and instant. Short links
+        // (maps.app.goo.gl) hide it behind a JavaScript interstitial that can't be
+        // resolved server-side without a headless browser, so they return null here
+        // and the caller guides the user to paste the full link or an address.
+        String coords = coordsFromUrl(url);
+        if (coords != null) {
+            return coords;
+        }
+        return clean(placeFromUrl(url), 120);
+    }
+
+    /** Extracts "lat,lng" from a Maps URL: "!3d..!4d.." marker, "@lat,lng" viewport, or a q=/ll= param. */
+    private static String coordsFromUrl(String url) {
+        Matcher marker = Pattern.compile("!3d(-?\\d+\\.\\d+)!4d(-?\\d+\\.\\d+)").matcher(url);
+        if (marker.find()) {
+            return marker.group(1) + "," + marker.group(2);
+        }
+        Matcher viewport = Pattern.compile("@(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)").matcher(url);
+        if (viewport.find()) {
+            return viewport.group(1) + "," + viewport.group(2);
+        }
+        Matcher query = Pattern.compile("[?&](?:q|ll|center|daddr|destination)=(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)")
+                .matcher(url);
+        if (query.find()) {
+            return query.group(1) + "," + query.group(2);
+        }
+        return null;
     }
 
     /** Downloads a remote image (SSRF-checked) and re-uploads it to R2, or null on any failure. */
@@ -245,7 +290,47 @@ public class LinkPreviewService {
         if (host.contains("youtube.") || host.contains("youtu.be")) {
             return firstNonBlank(youtubeSubtitle(doc), siteName);
         }
+        if (isGoogleMaps(host, finalUrl)) {
+            return firstNonBlank(mapsSubtitle(doc, finalUrl), siteName);
+        }
         return siteName;
+    }
+
+    private static boolean isGoogleMaps(String host, String finalUrl) {
+        return host.equals("maps.app.goo.gl")
+                || (host.equals("goo.gl") && finalUrl.contains("/maps"))
+                || (host.contains("google.") && finalUrl.contains("/maps"));
+    }
+
+    /** Place name / address for a Google Maps link, shown with a pin icon (no type prefix). */
+    private static String mapsSubtitle(Document doc, String finalUrl) {
+        String title = clean(ogContent(doc, "og:title"), 80);
+        if (title != null && !title.equalsIgnoreCase("Google Maps")) {
+            return title;
+        }
+        return clean(placeFromUrl(finalUrl), 80);
+    }
+
+    /** Extracts the human-readable place segment from a {@code .../maps/place/<name>/...} URL. */
+    private static String placeFromUrl(String url) {
+        try {
+            String path = URI.create(url).getPath();
+            if (path == null) {
+                return null;
+            }
+            int i = path.indexOf("/place/");
+            if (i < 0) {
+                return null;
+            }
+            String segment = path.substring(i + "/place/".length());
+            int slash = segment.indexOf('/');
+            if (slash >= 0) {
+                segment = segment.substring(0, slash);
+            }
+            return URLDecoder.decode(segment, StandardCharsets.UTF_8).trim();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static String spotifySubtitle(Document doc) {

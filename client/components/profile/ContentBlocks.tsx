@@ -35,12 +35,23 @@ function YouTubeIcon({ className = "" }: { className?: string }) {
   );
 }
 
+/** Filled location pin — inherits the surrounding text color via currentColor. */
+function MapPinIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+    </svg>
+  );
+}
+
 /** Platform glyph shown before a link's subtitle, or null for unrecognized URLs. */
 function platformIcon(url: string | null): ReactNode {
   if (!url) return null;
   const u = url.toLowerCase();
   if (u.includes("spotify.com")) return <SpotifyIcon className="size-3.5 shrink-0" />;
   if (u.includes("youtube.com") || u.includes("youtu.be")) return <YouTubeIcon className="size-3.5 shrink-0" />;
+  if (u.includes("maps.app.goo.gl") || u.includes("goo.gl/maps") || (u.includes("google.") && u.includes("/maps")))
+    return <MapPinIcon className="size-3.5 shrink-0" />;
   return null;
 }
 
