@@ -1,6 +1,7 @@
 package mg.findme.findmebackend.service;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -142,14 +143,20 @@ public class LinkService {
                 return Map.of("address", address.trim());
             }
             case "link": {
-                Object raw = data == null ? null : data.get("thumbnail");
-                if (raw == null) {
-                    return null;
+                Map<String, Object> out = new HashMap<>();
+                Object rawThumb = data == null ? null : data.get("thumbnail");
+                if (rawThumb != null) {
+                    if (!(rawThumb instanceof String s) || !s.matches("(?i)^https://.{1,2040}")) {
+                        throw new InvalidUploadException("Invalid thumbnail URL.");
+                    }
+                    out.put("thumbnail", rawThumb);
                 }
-                if (!(raw instanceof String s) || !s.matches("(?i)^https://.{1,2040}")) {
-                    throw new InvalidUploadException("Invalid thumbnail URL.");
+                Object rawSubtitle = data == null ? null : data.get("subtitle");
+                if (rawSubtitle instanceof String subtitle && !subtitle.isBlank()) {
+                    String trimmed = subtitle.trim();
+                    out.put("subtitle", trimmed.length() > 120 ? trimmed.substring(0, 120) : trimmed);
                 }
-                return Map.of("thumbnail", s);
+                return out.isEmpty() ? null : out;
             }
             default:
                 return null;

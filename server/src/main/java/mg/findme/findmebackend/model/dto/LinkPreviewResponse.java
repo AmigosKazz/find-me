@@ -9,9 +9,11 @@ public record LinkPreviewResponse(
         String title,
         String description,
         String image,
-        String siteName
+        String siteName,
+        /** A short "type · author" line for the link (e.g. "Song · Temper City"), or null. */
+        String subtitle
 ) {
     public static LinkPreviewResponse empty() {
-        return new LinkPreviewResponse(null, null, null, null);
+        return new LinkPreviewResponse(null, null, null, null, null);
     }
 }

@@ -89,6 +89,7 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
   const [url, setUrl] = useState("");
   const [placeholder, setPlaceholder] = useState("https://your-site.com");
   const [thumbnail, setThumbnail] = useState<string | null>(null);
+  const [subtitle, setSubtitle] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [uploadingCount, setUploadingCount] = useState(0);
   const [address, setAddress] = useState("");
@@ -114,6 +115,7 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
         setTitle(editLink.title);
         setUrl(editLink.url ?? "");
         setThumbnail(editLink.data?.thumbnail ?? null);
+        setSubtitle(editLink.data?.subtitle ?? null);
         setImages(editLink.data?.images ?? []);
         setAddress(editLink.data?.address ?? "");
       } else {
@@ -121,6 +123,7 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
         setTitle("");
         setUrl("");
         setThumbnail(null);
+        setSubtitle(null);
         setImages([]);
         setAddress("");
       }
@@ -157,6 +160,8 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
         if (fetchedTitle) {
           setTitle((cur) => (cur.trim() === "" || cur === titleFromUrl(raw) ? fetchedTitle : cur));
         }
+        const fetchedSubtitle = meta.subtitle;
+        if (fetchedSubtitle) setSubtitle((cur) => cur ?? fetchedSubtitle);
       } catch {
         /* fallback: keep manual entry */
       } finally {
@@ -262,7 +267,9 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
     const payload = {
       title: title.trim(),
       ...(type === "link" || type === "booking" ? { url: url.trim() } : {}),
-      ...(type === "link" ? { data: thumbnail ? { thumbnail } : {} } : {}),
+      ...(type === "link"
+        ? { data: { ...(thumbnail ? { thumbnail } : {}), ...(subtitle ? { subtitle } : {}) } }
+        : {}),
       ...(type === "gallery" ? { data: { images } } : {}),
       ...(type === "map" ? { data: { address: address.trim() } } : {}),
     };

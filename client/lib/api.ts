@@ -20,9 +20,10 @@ export type UserInfo = {
 
 export type BlockType = "link" | "gallery" | "booking" | "map";
 
-/** Type-specific payload: thumbnail (link), images (gallery), address (map). */
+/** Type-specific payload: thumbnail/subtitle (link), images (gallery), address (map). */
 export type BlockData = {
   thumbnail?: string;
+  subtitle?: string;
   images?: string[];
   address?: string;
 };
@@ -57,6 +58,7 @@ export type LinkPreview = {
   description: string | null;
   image: string | null;
   siteName: string | null;
+  subtitle: string | null;
 };
 
 export type EventType = "view" | "click";

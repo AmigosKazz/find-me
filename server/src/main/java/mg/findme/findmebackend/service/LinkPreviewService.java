@@ -74,7 +74,9 @@ public class LinkPreviewService {
                     image = rehostImage(userId, absolute);
                 }
             }
-            return new LinkPreviewResponse(title, description, image, siteName);
+
+            String subtitle = buildSubtitle(doc, finalUrl, siteName);
+            return new LinkPreviewResponse(title, description, image, siteName, subtitle);
         } catch (BlockedUrlException e) {
             log.debug("Blocked unfurl target {}: {}", url, e.getMessage());
             return LinkPreviewResponse.empty();
@@ -222,6 +224,102 @@ public class LinkPreviewService {
             return null;
         }
         return cleaned.length() > max ? cleaned.substring(0, max).trim() : cleaned;
+    }
+
+    // -------- subtitle ("type · author") --------
+
+    /**
+     * A concise "type · author" line for the link, built from platform metadata:
+     * Spotify exposes it via Open Graph music tags ("Song · Temper City"), YouTube
+     * via its schema.org author itemprop ("Video · Channel Name"). Other sites fall
+     * back to their og:site_name.
+     */
+    private static String buildSubtitle(Document doc, String finalUrl, String siteName) {
+        String host = hostOf(finalUrl);
+        if (host == null) {
+            return siteName;
+        }
+        if (host.contains("spotify.")) {
+            return firstNonBlank(spotifySubtitle(doc), siteName);
+        }
+        if (host.contains("youtube.") || host.contains("youtu.be")) {
+            return firstNonBlank(youtubeSubtitle(doc), siteName);
+        }
+        return siteName;
+    }
+
+    private static String spotifySubtitle(Document doc) {
+        String label = musicTypeLabel(ogContent(doc, "og:type"));
+        String author = clean(firstNonBlank(
+                ogContent(doc, "music:musician_description"),
+                firstSegment(ogContent(doc, "og:description"))), 80);
+        return combine(label, author);
+    }
+
+    private static String youtubeSubtitle(Document doc) {
+        String channel = clean(firstNonBlank(
+                itempropContent(doc, "[itemprop=author] [itemprop=name]"),
+                itempropContent(doc, "link[itemprop=name]")), 80);
+        if (channel == null) {
+            return null; // fall back to og:site_name ("YouTube")
+        }
+        return combine(videoTypeLabel(ogContent(doc, "og:type")), channel);
+    }
+
+    private static String combine(String label, String author) {
+        if (label != null && author != null) {
+            return label + " \u00b7 " + author;
+        }
+        return label != null ? label : author;
+    }
+
+    private static String hostOf(String url) {
+        try {
+            String host = URI.create(url).getHost();
+            return host == null ? null : host.toLowerCase();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static String musicTypeLabel(String ogType) {
+        if (ogType == null) {
+            return null;
+        }
+        return switch (ogType.toLowerCase()) {
+            case "music.song" -> "Song";
+            case "music.album" -> "Album";
+            case "music.playlist" -> "Playlist";
+            case "music.musician", "profile" -> "Artist";
+            case "music.radio_station" -> "Radio";
+            default -> null;
+        };
+    }
+
+    private static String videoTypeLabel(String ogType) {
+        if (ogType != null && ogType.equalsIgnoreCase("profile")) {
+            return "Channel";
+        }
+        return "Video";
+    }
+
+    /** Reads the {@code content} attribute (or text) of the first element matching {@code selector}. */
+    private static String itempropContent(Document doc, String selector) {
+        Element el = doc.selectFirst(selector);
+        if (el == null) {
+            return null;
+        }
+        String content = el.hasAttr("content") ? el.attr("content").trim() : el.text().trim();
+        return content.isEmpty() ? null : content;
+    }
+
+    /** First "·"-delimited segment of a description like "Temper City · Song · 2019". */
+    private static String firstSegment(String value) {
+        if (value == null) {
+            return null;
+        }
+        int idx = value.indexOf('\u00b7');
+        return idx > 0 ? value.substring(0, idx) : value;
     }
 
     private static String normalize(String rawUrl) {
