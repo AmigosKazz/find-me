@@ -59,14 +59,6 @@ public class LinkController {
         return new UploadResponse(mediaStorageService.uploadImage(userDetails.getId(), file, "blocks"));
     }
 
-    @PostMapping("/uploads/media")
-    public UploadResponse uploadMedia(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestParam("file") MultipartFile file
-    ) {
-        return new UploadResponse(mediaStorageService.uploadMedia(userDetails.getId(), file, "wallpaper"));
-    }
-
     @PatchMapping("/reorder")
     public List<LinkResponse> reorder(
             @AuthenticationPrincipal CustomUserDetails userDetails,

@@ -231,13 +231,6 @@ export const api = {
 
   removeAvatar: () => request<UserInfo>("/users/me/avatar", { method: "DELETE" }),
 
-  /** Upload a wallpaper image or video from a local file; returns its public URL. */
-  uploadWallpaper: (file: File) => {
-    const form = new FormData();
-    form.append("file", file);
-    return request<{ url: string }>("/links/uploads/media", { method: "POST", body: form });
-  },
-
   links: {
     list: () => request<LinkItem[]>("/links"),
     create: (data: { title: string; url?: string; type?: BlockType; data?: BlockData }) =>

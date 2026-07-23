@@ -17,7 +17,6 @@ export type ThemeConfig = {
   backgroundColor?: string | null;
   backgroundColor2?: string | null;
   backgroundImageUrl?: string | null;
-  backgroundVideoUrl?: string | null;
   backgroundEffect?: BackgroundEffect | null;
   backgroundTint?: string | null;
   backgroundTintStrength?: number | null;
@@ -313,8 +312,6 @@ export type ResolvedBackground = {
   overlay?: { backgroundImage: string; backgroundSize?: string };
   /** full-bleed image handled separately */
   image?: string;
-  /** full-bleed video (mp4/webm), takes priority over `image` when present */
-  video?: string;
   /** visual filter applied to the media layer only */
   effect: BackgroundEffect;
   /** color scrim over the media for text legibility (already alpha-composited), or null */
@@ -341,7 +338,6 @@ function resolveBackground(t: ResolvedFields): ResolvedBackground {
         ...media,
         color: backgroundColor,
         image: t.backgroundImageUrl || undefined,
-        video: t.backgroundVideoUrl || undefined,
       };
     case "blur":
       return {
@@ -377,7 +373,6 @@ type ResolvedFields = {
   backgroundColor: string;
   backgroundColor2: string;
   backgroundImageUrl: string | null;
-  backgroundVideoUrl: string | null;
   backgroundEffect: BackgroundEffect;
   backgroundTint: string;
   backgroundTintStrength: number;
@@ -431,7 +426,6 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
     backgroundColor,
     backgroundColor2,
     backgroundImageUrl: pick(t.backgroundImageUrl, null),
-    backgroundVideoUrl: pick(t.backgroundVideoUrl, null),
     backgroundEffect: pick(t.backgroundEffect, "none"),
     backgroundTint: pick(t.backgroundTint, dark ? "#000000" : "#ffffff"),
     backgroundTintStrength: pick(t.backgroundTintStrength, 0),
@@ -551,8 +545,8 @@ export function buttonStyle(t: ResolvedTheme): CSSProperties {
   };
 }
 
-/** Base fill for the framed card. Image/video wallpapers are painted as their
- *  own layers by the template (so effects/tint/grain apply to media only). */
+/** Base fill for the framed card. Image wallpapers are painted as their own
+ *  layer by the template (so effects/tint/grain apply to the image only). */
 export function pageBackgroundStyle(t: ResolvedTheme): CSSProperties {
   return { background: t.background.color };
 }

@@ -94,7 +94,7 @@ const BG_TYPES: Option<BackgroundType>[] = [
   { id: "gradient", label: "Gradient" },
   { id: "blur", label: "Blur" },
   { id: "pattern", label: "Pattern" },
-  { id: "image", label: "Media" },
+  { id: "image", label: "Image" },
 ];
 
 const PATTERNS: Option<PatternId>[] = [
@@ -156,26 +156,19 @@ export function WallpaperPanel({ theme, patch }: PanelProps) {
       {type === "image" && (
         <>
           <FieldBlock
-            label="Media"
-            hint="Upload an image or short video from your device — no link needed."
+            label="Background image"
+            hint="Upload an image from your device — no link needed."
           >
-            <MediaUpload
+            <ImageUpload
               imageUrl={theme.backgroundImageUrl ?? null}
-              videoUrl={theme.backgroundVideoUrl ?? null}
-              onUploaded={(url, kind) =>
-                patch(
-                  kind === "video"
-                    ? { backgroundVideoUrl: url, backgroundImageUrl: null }
-                    : { backgroundImageUrl: url, backgroundVideoUrl: null },
-                )
-              }
-              onClear={() => patch({ backgroundImageUrl: null, backgroundVideoUrl: null })}
+              onUploaded={(url) => patch({ backgroundImageUrl: url })}
+              onClear={() => patch({ backgroundImageUrl: null })}
             />
           </FieldBlock>
 
-          {(theme.backgroundImageUrl || theme.backgroundVideoUrl) && (
+          {theme.backgroundImageUrl && (
             <>
-              <FieldBlock label="Effect" hint="A visual filter applied to your media.">
+              <FieldBlock label="Effect" hint="A visual filter applied to your image.">
                 <OptionCards
                   columns={4}
                   options={EFFECTS}
@@ -196,11 +189,11 @@ export function WallpaperPanel({ theme, patch }: PanelProps) {
                 onChange={(v) => patch({ backgroundTintStrength: v })}
               />
 
-              <Field label="Grain" hint="Add a subtle grain texture over the background.">
+              <Field label="Noise" hint="Add a subtle grain texture over the background.">
                 <Toggle
                   checked={Boolean(theme.backgroundGrain)}
                   onChange={(on) => patch({ backgroundGrain: on })}
-                  label="Grain texture"
+                  label="Noise texture"
                 />
               </Field>
             </>
@@ -211,43 +204,38 @@ export function WallpaperPanel({ theme, patch }: PanelProps) {
   );
 }
 
-// ---------------- Media upload (image or video) ----------------
+// ---------------- Image upload ----------------
 
-const MEDIA_MAX_BYTES = 25 * 1024 * 1024; // 25 MB (matches backend)
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024; // 5 MB (matches backend)
 
-function MediaUpload({
+function ImageUpload({
   imageUrl,
-  videoUrl,
   onUploaded,
   onClear,
 }: {
   imageUrl: string | null;
-  videoUrl: string | null;
-  onUploaded: (url: string, kind: "image" | "video") => void;
+  onUploaded: (url: string) => void;
   onClear: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const current = videoUrl ?? imageUrl;
 
   async function onPick(file: File | undefined) {
     if (!file) return;
     setError(null);
-    const isVideo = file.type.startsWith("video/");
-    const isImage = file.type.startsWith("image/");
-    if (!isVideo && !isImage) {
-      setError("Choose an image or video file.");
+    if (!file.type.startsWith("image/")) {
+      setError("Choose an image file.");
       return;
     }
-    if (file.size > MEDIA_MAX_BYTES) {
-      setError("File too large — keep it under 25 MB.");
+    if (file.size > IMAGE_MAX_BYTES) {
+      setError("Image too large — keep it under 5 MB.");
       return;
     }
     setBusy(true);
     try {
-      const { url } = await api.uploadWallpaper(file);
-      onUploaded(url, isVideo ? "video" : "image");
+      const { url } = await api.links.uploadImage(file);
+      onUploaded(url);
     } catch (err) {
       setError(err instanceof ApiError ? err.body.message || "Upload failed" : "Network error");
     } finally {
@@ -260,19 +248,15 @@ function MediaUpload({
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+        accept="image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={(e) => onPick(e.target.files?.[0])}
       />
 
-      {current && (
+      {imageUrl && (
         <div className="relative overflow-hidden rounded-xl border border-ink/10 bg-cream-2/40">
-          {videoUrl ? (
-            <video src={videoUrl} muted loop autoPlay playsInline className="h-32 w-full object-cover" />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imageUrl!} alt="Wallpaper" className="h-32 w-full object-cover" />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imageUrl} alt="Wallpaper" className="h-32 w-full object-cover" />
         </div>
       )}
 
@@ -283,9 +267,9 @@ function MediaUpload({
           disabled={busy}
           className="h-10 flex-1 rounded-full bg-ink text-sm font-semibold text-cream transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
         >
-          {busy ? "Uploading…" : current ? "Replace media" : "Upload image or video"}
+          {busy ? "Uploading…" : imageUrl ? "Replace image" : "Upload image"}
         </button>
-        {current && (
+        {imageUrl && (
           <button
             type="button"
             onClick={onClear}
@@ -298,7 +282,7 @@ function MediaUpload({
 
       {error && <p role="alert" className="text-xs font-semibold text-coral">{error}</p>}
       <p className="text-[11px] text-ink-soft">
-        JPEG, PNG, WebP or MP4/WebM · up to 25 MB. Stored on Cloudflare R2.
+        JPEG, PNG or WebP · up to 5 MB. Stored on Cloudflare R2.
       </p>
     </div>
   );

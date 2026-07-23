@@ -16,7 +16,6 @@ public record ThemeConfig(
         String backgroundColor,
         String backgroundColor2,
         String backgroundImageUrl,
-        String backgroundVideoUrl,
         String backgroundEffect,
         String backgroundTint,
         Double backgroundTintStrength,
@@ -43,7 +42,7 @@ public record ThemeConfig(
     public static ThemeConfig empty() {
         return new ThemeConfig(
                 null,
-                null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null,
                 null, null, null, null,
                 null, null);

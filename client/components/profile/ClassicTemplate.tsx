@@ -36,19 +36,8 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
           borderColor: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)",
         }}
       >
-        {/* Media wallpaper layers — filtered independently of the content. */}
-        {bg.video ? (
-          <video
-            aria-hidden
-            src={bg.video}
-            muted
-            loop
-            autoPlay
-            playsInline
-            className="pointer-events-none absolute inset-0 size-full object-cover"
-            style={{ filter: mediaFilter, transform: bg.effect === "blur" ? "scale(1.1)" : undefined }}
-          />
-        ) : bg.image ? (
+        {/* Image wallpaper layers — filtered independently of the content. */}
+        {bg.image && (
           <div
             aria-hidden
             className="pointer-events-none absolute bg-cover bg-center"
@@ -58,14 +47,14 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
               inset: bg.effect === "blur" ? "-28px" : 0,
             }}
           />
-        ) : null}
-        {(bg.image || bg.video) && bg.effect === "halftone" && (
+        )}
+        {bg.image && bg.effect === "halftone" && (
           <div aria-hidden className="pointer-events-none absolute inset-0" style={HALFTONE_OVERLAY} />
         )}
-        {(bg.image || bg.video) && bg.tint && (
+        {bg.image && bg.tint && (
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: bg.tint }} />
         )}
-        {(bg.image || bg.video) && bg.grain && (
+        {bg.image && bg.grain && (
           <div aria-hidden className="pointer-events-none absolute inset-0" style={GRAIN_OVERLAY} />
         )}
 
