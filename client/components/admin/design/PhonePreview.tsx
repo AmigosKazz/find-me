@@ -57,7 +57,7 @@ export default function PhonePreview({
       </div>
       <div style={{ height: SCREEN_H, overflow: "hidden" }}>
         <div
-          className="flex flex-col overflow-y-auto [&_main>div]:!flex-1 [&_main>div]:!min-h-0 [&_main>div]:!overflow-visible [&_main]:!flex [&_main]:!flex-1 [&_main]:!flex-col [&_main]:!min-h-full"
+          className="overflow-y-auto [&_main>div]:!flex-1 [&_main>div]:!min-h-0 [&_main>div]:!overflow-visible [&_main]:!flex [&_main]:!flex-col [&_main]:!min-h-full"
           style={{
             width: VIRTUAL_W,
             height: SCREEN_H / SCALE,
