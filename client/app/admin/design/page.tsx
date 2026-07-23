@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useAdmin } from "../AdminContext";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, toPublicLinks } from "@/lib/api";
 import { getPreset, type ThemeConfig } from "@/lib/theme";
 import { getFont } from "@/lib/fonts";
 import { TEMPLATES, getTemplate, type ProfileType } from "@/lib/templates";
@@ -63,7 +63,8 @@ function cap(s: string) {
 }
 
 export default function DesignPage() {
-  const { user, setUser, setHeaderActions } = useAdmin();
+  const { user, setUser, setHeaderActions, links } = useAdmin();
+  const previewLinks = useMemo(() => toPublicLinks(links), [links]);
 
   const initial: Snapshot = {
     theme: user.theme ?? {},
@@ -240,7 +241,7 @@ export default function DesignPage() {
       {/* Right: live preview — stays pinned while the left scrolls */}
       <div className="hidden shrink-0 border-l border-ink/10 bg-cream-2/40 lg:flex lg:w-[460px]">
         <div className="flex h-full w-full items-center justify-center px-6 py-8">
-          <PhonePreview user={user} theme={theme} profileType={profileType} />
+          <PhonePreview user={user} theme={theme} profileType={profileType} links={previewLinks} />
         </div>
       </div>
     </div>

@@ -286,3 +286,9 @@ export type LinkItem = {
   type: BlockType;
   data: BlockData | null;
 };
+
+export function toPublicLinks(links: LinkItem[]): PublicLink[] {
+  return links
+    .filter((l) => l.active)
+    .map((l) => ({ id: l.id, title: l.title, url: l.url, type: l.type, data: l.data }));
+}
