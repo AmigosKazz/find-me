@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AddLinkModal from "@/components/admin/AddLinkModal";
+import AddContentModal from "@/components/admin/AddContentModal";
 import AvatarUploadModal from "@/components/admin/AvatarUploadModal";
 import LinkCard from "@/components/admin/LinkCard";
 import SocialIconModal from "@/components/admin/SocialIconModal";
@@ -74,7 +74,7 @@ export default function LinksPage() {
 
   const previewLinks = links
     .filter((l) => l.active)
-    .map((l) => ({ title: l.title, url: l.url }));
+    .map((l) => ({ title: l.title, url: l.url, type: l.type, data: l.data }));
 
   return (
     <div className="flex h-full flex-col lg:flex-row lg:overflow-hidden">
@@ -128,7 +128,7 @@ export default function LinksPage() {
           className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-coral text-sm font-semibold text-white shadow-pop transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
         >
           <PlusIcon />
-          Add link
+          Add content
         </button>
 
         {links.length > 0 && (
@@ -163,7 +163,7 @@ export default function LinksPage() {
             Show the world who you are.
           </p>
           <p className="mt-1 max-w-sm text-sm text-ink-soft">
-            Add your first link to get started.
+            Add your first link, gallery or booking to get started.
           </p>
         </div>
       )}
@@ -181,7 +181,7 @@ export default function LinksPage() {
         </div>
       </div>
 
-      <AddLinkModal
+      <AddContentModal
         open={addLinkOpen}
         onClose={() => setAddLinkOpen(false)}
         editLink={editLink}

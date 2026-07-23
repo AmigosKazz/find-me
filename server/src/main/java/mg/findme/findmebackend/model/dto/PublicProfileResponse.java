@@ -18,9 +18,9 @@ public record PublicProfileResponse(
         Map<String, Object> templateData,
         List<PublicLink> links
 ) {
-    public record PublicLink(String title, String url) {
+    public record PublicLink(String title, String url, String type, Map<String, Object> data) {
         static PublicLink from(Link link) {
-            return new PublicLink(link.getTitle(), link.getUrl());
+            return new PublicLink(link.getTitle(), link.getUrl(), link.getType(), link.getData());
         }
     }
 

@@ -13,10 +13,10 @@ const SCREEN_W = 320;
 const SCREEN_H = 660;
 const SCALE = SCREEN_W / VIRTUAL_W;
 
-const SAMPLE_LINKS = [
-  { title: "My latest work", url: "#" },
-  { title: "Get in touch", url: "#" },
-  { title: "Subscribe", url: "#" },
+const SAMPLE_LINKS: PublicLink[] = [
+  { title: "My latest work", url: "#", type: "link", data: null },
+  { title: "Get in touch", url: "#", type: "link", data: null },
+  { title: "Subscribe", url: "#", type: "link", data: null },
 ];
 
 export default function PhonePreview({

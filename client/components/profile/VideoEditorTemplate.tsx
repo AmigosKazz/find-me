@@ -2,6 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import { toEmbedUrl } from "@/lib/templates";
+import ContentBlocks from "./ContentBlocks";
 import { Avatar, Ext, FindMeBadge, orderSocials, profileBits, SocialRow } from "./shared";
 
 function FilmStrip() {
@@ -117,16 +118,21 @@ export default function VideoEditorTemplate({ profile }: { profile: PublicProfil
         {/* links */}
         {profile.links.length > 0 && (
           <section className="mt-10 flex flex-col gap-3" aria-label="Links">
-            {profile.links.map((link, i) => (
-              <Ext
-                key={`${link.url}-${i}`}
-                href={link.url}
-                className="group flex min-h-[54px] items-center justify-between rounded-xl border border-white/12 bg-white/[0.05] px-5 py-3.5 text-[15px] font-semibold transition-all duration-200 hover:border-royal hover:bg-royal/15"
-              >
-                {link.title}
-                <span className="text-sky opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>→</span>
-              </Ext>
-            ))}
+            <ContentBlocks
+              links={profile.links}
+              dark
+              textColor="rgba(255,255,255,0.9)"
+              subColor="rgba(255,255,255,0.55)"
+              renderLink={(link, i, children) => (
+                <Ext
+                  href={link.url ?? "#"}
+                  className="group flex min-h-[54px] items-center justify-between rounded-xl border border-white/12 bg-white/[0.05] px-5 py-3.5 text-[15px] font-semibold transition-all duration-200 hover:border-royal hover:bg-royal/15"
+                >
+                  <span className="min-w-0 flex-1 [&>span]:justify-start [&>span]:text-left">{children}</span>
+                  <span className="text-sky opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>→</span>
+                </Ext>
+              )}
+            />
           </section>
         )}
 

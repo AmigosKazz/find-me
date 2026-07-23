@@ -1,6 +1,7 @@
 "use client";
 
 import type { PublicProfile } from "@/lib/api";
+import ContentBlocks from "./ContentBlocks";
 import { Avatar, Ext, FindMeBadge, profileBits, SocialRow } from "./shared";
 
 export default function RestaurantTemplate({ profile }: { profile: PublicProfile }) {
@@ -156,15 +157,17 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
         {/* links + socials */}
         {profile.links.length > 0 && (
           <section className="mt-9 flex flex-col gap-3.5" aria-label="Links">
-            {profile.links.map((link, i) => (
-              <Ext
-                key={`${link.url}-${i}`}
-                href={link.url}
-                className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-3.5 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
-              >
-                {link.title}
-              </Ext>
-            ))}
+            <ContentBlocks
+              links={profile.links}
+              renderLink={(link, i, children) => (
+                <Ext
+                  href={link.url ?? "#"}
+                  className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-3.5 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
+                >
+                  {children}
+                </Ext>
+              )}
+            />
           </section>
         )}
 

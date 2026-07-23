@@ -1,6 +1,7 @@
 "use client";
 
 import type { PublicProfile } from "@/lib/api";
+import ContentBlocks from "./ContentBlocks";
 import { Avatar, Ext, FindMeBadge, orderSocials, profileBits, SocialRow } from "./shared";
 
 export default function PhotographerTemplate({ profile }: { profile: PublicProfile }) {
@@ -101,19 +102,24 @@ export default function PhotographerTemplate({ profile }: { profile: PublicProfi
 
         {/* links — quiet editorial index */}
         {profile.links.length > 0 && (
-          <section className="mx-auto mt-14 w-full max-w-[480px]" aria-label="Links">
-            {profile.links.map((link, i) => (
-              <Ext
-                key={`${link.url}-${i}`}
-                href={link.url}
-                className="group flex items-center justify-between border-b border-white/12 py-4 transition-colors hover:border-white/40"
-              >
-                <span className="text-[15px] font-medium tracking-wide">{link.title}</span>
-                <span className="text-[#f2efe9]/40 transition-all duration-200 group-hover:translate-x-1 group-hover:text-white" aria-hidden>
-                  →
-                </span>
-              </Ext>
-            ))}
+          <section className="mx-auto mt-14 flex w-full max-w-[480px] flex-col gap-2" aria-label="Links">
+            <ContentBlocks
+              links={profile.links}
+              dark
+              textColor="#f2efe9"
+              subColor="rgba(242,239,233,0.5)"
+              renderLink={(link, i, children) => (
+                <Ext
+                  href={link.url ?? "#"}
+                  className="group flex items-center justify-between border-b border-white/12 py-4 transition-colors hover:border-white/40"
+                >
+                  <span className="min-w-0 flex-1 text-[15px] font-medium tracking-wide [&>span]:justify-start [&>span]:text-left">{children}</span>
+                  <span className="text-[#f2efe9]/40 transition-all duration-200 group-hover:translate-x-1 group-hover:text-white" aria-hidden>
+                    →
+                  </span>
+                </Ext>
+              )}
+            />
           </section>
         )}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { PublicProfile } from "@/lib/api";
+import ContentBlocks from "./ContentBlocks";
 import { Avatar, Ext, FindMeBadge, profileBits } from "./shared";
 
 const TILE_COLORS = [
@@ -102,19 +103,21 @@ export default function CreatorTemplate({ profile }: { profile: PublicProfile })
               ✦ Latest drops ✦
             </h2>
             <div className="flex flex-col gap-3.5">
-              {profile.links.map((link, i) => (
-                <Ext
-                  key={`${link.url}-${i}`}
-                  href={link.url}
-                  className="animate-[fadeUp_0.5s_ease-out_both] group flex min-h-[58px] items-center justify-between rounded-full border-2 border-ink bg-white px-6 py-4 text-[15px] font-bold shadow-[4px_4px_0_0_#23203a] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#23203a] active:translate-y-0.5 active:shadow-[2px_2px_0_0_#23203a]"
-                  style={{ animationDelay: `${0.05 * (i + 1)}s` }}
-                >
-                  {link.title}
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-coral text-sm text-white transition-transform duration-300 group-hover:rotate-[-20deg]" aria-hidden>
-                    →
-                  </span>
-                </Ext>
-              ))}
+              <ContentBlocks
+                links={profile.links}
+                renderLink={(link, i, children) => (
+                  <Ext
+                    href={link.url ?? "#"}
+                    className="animate-[fadeUp_0.5s_ease-out_both] group flex min-h-[58px] items-center justify-between rounded-full border-2 border-ink bg-white px-6 py-4 text-[15px] font-bold shadow-[4px_4px_0_0_#23203a] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#23203a] active:translate-y-0.5 active:shadow-[2px_2px_0_0_#23203a]"
+                    style={{ animationDelay: `${0.05 * (i + 1)}s` }}
+                  >
+                    <span className="min-w-0 flex-1 [&>span]:justify-start [&>span]:text-left">{children}</span>
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-coral text-sm text-white transition-transform duration-300 group-hover:rotate-[-20deg]" aria-hidden>
+                      →
+                    </span>
+                  </Ext>
+                )}
+              />
             </div>
           </section>
         )}

@@ -2,6 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import { buttonStyle, pageBackgroundStyle, resolveTheme } from "@/lib/theme";
+import ContentBlocks from "./ContentBlocks";
 import FontLoader from "./FontLoader";
 import { Avatar, Ext, FindMeBadge, profileBits, ShareButton, SocialRow } from "./shared";
 
@@ -75,16 +76,21 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
           </div>
 
           <div className="mt-9 flex w-full flex-col gap-3.5">
-            {profile.links.map((link, i) => (
-              <Ext
-                key={`${link.url}-${i}`}
-                href={link.url}
-                className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-4 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
-                style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
-              >
-                {link.title}
-              </Ext>
-            ))}
+            <ContentBlocks
+              links={profile.links}
+              dark={t.dark}
+              textColor={t.pageTextColor}
+              subColor={t.subTextColor}
+              renderLink={(link, i, children) => (
+                <Ext
+                  href={link.url ?? "#"}
+                  className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-4 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
+                  style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
+                >
+                  {children}
+                </Ext>
+              )}
+            />
 
             {profile.links.length === 0 && (
               <p className="text-center text-sm" style={{ color: t.subTextColor }}>
