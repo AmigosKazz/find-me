@@ -13,17 +13,17 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
   return (
     <main
       className="@container min-h-dvh w-full"
-      style={{ background: t.dark ? "#0c0c10" : "#e7e5e0" }}
+      style={{ background: t.backdrop }}
     >
       <FontLoader ids={[t.pageFontId, t.titleFontId]} />
-      {/* Framed card once the container is wide (desktop); full-bleed otherwise
-          — so the admin preview and mobile both render edge-to-edge. */}
+      {/* Floating framed card once the container is wide (desktop); full-bleed
+          otherwise — so the admin preview and mobile both render edge-to-edge. */}
       <div
-        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden @2xl:mt-6 @2xl:min-h-[calc(100dvh-1.5rem)] @2xl:rounded-t-[2.4rem] @2xl:border @2xl:border-b-0 @2xl:shadow-2xl"
+        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden @2xl:my-6 @2xl:min-h-[calc(100dvh-3rem)] @2xl:rounded-[2.4rem] @2xl:border @2xl:shadow-2xl"
         style={{
           ...pageBackgroundStyle(t),
           fontFamily: t.pageFontFamily,
-          borderColor: t.dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
+          borderColor: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)",
         }}
       >
         {t.background.overlay && (

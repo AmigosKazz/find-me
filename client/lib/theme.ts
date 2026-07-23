@@ -360,6 +360,8 @@ export type ResolvedTheme = {
   presetId: string;
   dark: boolean;
   background: ResolvedBackground;
+  /** Adaptive color for the area *around* the framed card on the public page. */
+  backdrop: string;
   pageTextColor: string;
   titleColor: string;
   subTextColor: string;
@@ -416,6 +418,7 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
     presetId: p.id,
     dark,
     background: resolveBackground(fields),
+    backdrop: deriveBackdrop(backgroundColor, dark),
     pageTextColor,
     titleColor,
     subTextColor: withAlpha(pageTextColor, 0.66),
@@ -505,6 +508,22 @@ export function withAlpha(hex: string, alpha: number): string {
   const rgb = parseHex(hex);
   if (!rgb) return hex;
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+/** Lighten (ratio > 0) or darken (ratio < 0) a hex color toward white/black. */
+export function shade(hex: string, ratio: number): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return hex;
+  const target = ratio < 0 ? 0 : 255;
+  const r = Math.abs(ratio);
+  const f = (c: number) => Math.round(c + (target - c) * r);
+  return `rgb(${f(rgb[0])}, ${f(rgb[1])}, ${f(rgb[2])})`;
+}
+
+/** Backdrop around the framed card: a calmer shade of the wallpaper so the card
+ *  (which carries the real wallpaper) separates and casts a visible shadow. */
+function deriveBackdrop(hex: string, dark: boolean): string {
+  return dark ? shade(hex, 0.14) : shade(hex, -0.12);
 }
 
 export function isDark(hex: string, fallback = false): boolean {
