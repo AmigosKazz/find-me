@@ -28,6 +28,7 @@ export type BlockData = {
 };
 
 export type PublicLink = {
+  id: string;
   title: string;
   url: string | null;
   type: BlockType;
@@ -50,6 +51,72 @@ export type AuthResponse = {
   token: string | null;
   user: UserInfo;
 };
+
+export type EventType = "view" | "click";
+export type Granularity = "daily" | "weekly" | "monthly";
+
+export type InsightsSummary = {
+  views: number;
+  clicks: number;
+  uniqueVisitors: number;
+  returningVisitors: number;
+  ctr: number;
+};
+
+export type TrendPoint = { date: string; views: number; clicks: number };
+export type VisitorTrendPoint = { date: string; newVisitors: number; returningVisitors: number };
+export type CategoryCount = { label: string; count: number };
+export type HeatPoint = { day: number; hour: number; count: number };
+export type LinkRankItem = {
+  id: string;
+  title: string;
+  url: string | null;
+  clicks: number;
+  visitors: number;
+  ctr: number;
+};
+
+export type GlobalInsights = {
+  from: string;
+  to: string;
+  granularity: Granularity;
+  summary: InsightsSummary;
+  trend: TrendPoint[];
+  visitorTrend: VisitorTrendPoint[];
+  topLinks: LinkRankItem[];
+  countries: CategoryCount[];
+  devices: CategoryCount[];
+  browsers: CategoryCount[];
+  referrers: CategoryCount[];
+  heatmap: HeatPoint[];
+};
+
+export type LinkInsights = {
+  linkId: string;
+  title: string;
+  url: string | null;
+  from: string;
+  to: string;
+  granularity: Granularity;
+  summary: InsightsSummary;
+  trend: TrendPoint[];
+  countries: CategoryCount[];
+  devices: CategoryCount[];
+  browsers: CategoryCount[];
+  referrers: CategoryCount[];
+  heatmap: HeatPoint[];
+};
+
+export type InsightsQuery = { from?: string; to?: string; granularity?: Granularity };
+
+function insightsQuery(q: InsightsQuery = {}): string {
+  const params = new URLSearchParams();
+  if (q.from) params.set("from", q.from);
+  if (q.to) params.set("to", q.to);
+  if (q.granularity) params.set("granularity", q.granularity);
+  const s = params.toString();
+  return s ? `?${s}` : "";
+}
 
 export type ApiErrorBody = {
   status?: number;
@@ -181,6 +248,33 @@ export const api = {
       return request<{ url: string }>("/links/uploads", { method: "POST", body: form });
     },
   },
+
+  insights: {
+    global: (q?: InsightsQuery) =>
+      request<GlobalInsights>(`/insights/global${insightsQuery(q)}`),
+    forLink: (linkId: string, q?: InsightsQuery) =>
+      request<LinkInsights>(`/insights/links/${linkId}${insightsQuery(q)}`),
+  },
+
+  /** Fire-and-forget analytics beacon from a public profile page. Never throws. */
+  track: (data: { username: string; type: EventType; linkId?: string }) => {
+    try {
+      const body = JSON.stringify(data);
+      const url = "/api/public/events";
+      if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+        navigator.sendBeacon(url, new Blob([body], { type: "application/json" }));
+        return;
+      }
+      void fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // analytics must never break the page
+    }
+  },
 };
 
 export type LinkItem = {
@@ -192,3 +286,9 @@ export type LinkItem = {
   type: BlockType;
   data: BlockData | null;
 };
+
+export function toPublicLinks(links: LinkItem[]): PublicLink[] {
+  return links
+    .filter((l) => l.active)
+    .map((l) => ({ id: l.id, title: l.title, url: l.url, type: l.type, data: l.data }));
+}

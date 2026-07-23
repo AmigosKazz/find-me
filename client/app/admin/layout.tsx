@@ -7,7 +7,7 @@ import NotificationsPanel from "@/components/admin/NotificationsPanel";
 import ProfileMenu from "@/components/admin/ProfileMenu";
 import ShareMenu from "@/components/admin/ShareMenu";
 import { AdminContext } from "./AdminContext";
-import { api, ApiError, type UserInfo } from "@/lib/api";
+import { api, ApiError, type LinkItem, type UserInfo } from "@/lib/api";
 import { clearToken, getToken } from "@/lib/auth";
 
 function LinksIcon() {
@@ -84,6 +84,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [notifOpen, setNotifOpen] = useState(false);
   const [headerActions, setHeaderActions] = useState<ReactNode>(null);
+  const [links, setLinks] = useState<LinkItem[]>([]);
 
   useEffect(() => {
     if (!getToken()) {
@@ -103,6 +104,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           setLoading(false);
         }
       });
+    api.links.list().then(setLinks).catch(() => setLinks([]));
   }, [router]);
 
   function onSignOut() {
@@ -122,7 +124,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const title = titleFromPath(pathname);
 
   return (
-    <AdminContext.Provider value={{ user, setUser, headerActions, setHeaderActions }}>
+    <AdminContext.Provider value={{ user, setUser, headerActions, setHeaderActions, links, setLinks }}>
       <div className="grid h-screen grid-cols-[260px_1fr] overflow-hidden bg-cream text-ink">
         <aside className="flex h-screen flex-col overflow-y-auto border-r border-ink/10 bg-white">
           <div className="flex items-center justify-between gap-2 px-3 py-4">

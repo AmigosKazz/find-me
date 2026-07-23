@@ -2,6 +2,7 @@ package mg.findme.findmebackend.model.dto;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import mg.findme.findmebackend.model.entity.Link;
 import mg.findme.findmebackend.model.entity.ThemeConfig;
 import mg.findme.findmebackend.model.entity.User;
@@ -18,9 +19,9 @@ public record PublicProfileResponse(
         Map<String, Object> templateData,
         List<PublicLink> links
 ) {
-    public record PublicLink(String title, String url, String type, Map<String, Object> data) {
+    public record PublicLink(UUID id, String title, String url, String type, Map<String, Object> data) {
         static PublicLink from(Link link) {
-            return new PublicLink(link.getTitle(), link.getUrl(), link.getType(), link.getData());
+            return new PublicLink(link.getId(), link.getTitle(), link.getUrl(), link.getType(), link.getData());
         }
     }
 

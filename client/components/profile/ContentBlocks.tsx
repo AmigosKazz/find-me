@@ -2,6 +2,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import type { PublicLink } from "@/lib/api";
+import GalleryCollage from "./GalleryCollage";
 
 /** Renders one link/booking button with the template's own styling. */
 export type RenderLinkButton = (link: PublicLink, i: number, children: ReactNode) => ReactNode;
@@ -43,28 +44,7 @@ export default function ContentBlocks({
                 <p className="mb-2.5 px-1 text-sm font-semibold" style={{ color: textColor }}>
                   {link.title}
                 </p>
-                {images.length === 1 ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={images[0]}
-                    alt={link.title}
-                    loading="lazy"
-                    className="h-52 w-full rounded-xl object-cover"
-                  />
-                ) : (
-                  <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    {images.map((img, j) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={j}
-                        src={img}
-                        alt=""
-                        loading="lazy"
-                        className="h-44 w-[62%] max-w-[240px] shrink-0 snap-center rounded-xl object-cover"
-                      />
-                    ))}
-                  </div>
-                )}
+                <GalleryCollage images={images} title={link.title} accent={textColor} />
               </div>
             );
           }

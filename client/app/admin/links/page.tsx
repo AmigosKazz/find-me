@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddContentModal from "@/components/admin/AddContentModal";
 import AvatarUploadModal from "@/components/admin/AvatarUploadModal";
 import LinkCard from "@/components/admin/LinkCard";
@@ -9,7 +9,7 @@ import SocialIconsRow from "@/components/admin/SocialIconsRow";
 import TitleBioModal from "@/components/admin/TitleBioModal";
 import PhonePreview from "@/components/admin/design/PhonePreview";
 import { useAdmin } from "../AdminContext";
-import { api, type LinkItem } from "@/lib/api";
+import { api, toPublicLinks, type LinkItem } from "@/lib/api";
 import type { NetworkConfig } from "@/lib/social";
 
 function PlusIcon() {
@@ -21,20 +21,15 @@ function PlusIcon() {
 }
 
 export default function LinksPage() {
-  const { user, setUser } = useAdmin();
+  const { user, setUser, links, setLinks } = useAdmin();
   const avatar = user.avatarUrl;
   const [bioOpen, setBioOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const socialLinks = user.socials ?? {};
   const [socialNetwork, setSocialNetwork] = useState<NetworkConfig | null>(null);
-  const [links, setLinks] = useState<LinkItem[]>([]);
   const [addLinkOpen, setAddLinkOpen] = useState(false);
   const [editLink, setEditLink] = useState<LinkItem | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-
-  useEffect(() => {
-    api.links.list().then(setLinks).catch(() => setLinks([]));
-  }, []);
 
   function saveSocials(next: Record<string, string>) {
     api.updateProfile({ socials: next }).then(setUser).catch(() => {});
@@ -72,9 +67,7 @@ export default function LinksPage() {
   const title = user.displayName || `@${user.username}`;
   const initial = (user.displayName || user.username).charAt(0).toUpperCase();
 
-  const previewLinks = links
-    .filter((l) => l.active)
-    .map((l) => ({ title: l.title, url: l.url, type: l.type, data: l.data }));
+  const previewLinks = toPublicLinks(links);
 
   return (
     <div className="flex h-full flex-col lg:flex-row lg:overflow-hidden">
