@@ -16,6 +16,10 @@ public record ThemeConfig(
         String backgroundColor,
         String backgroundColor2,
         String backgroundImageUrl,
+        String backgroundEffect,
+        String backgroundTint,
+        Double backgroundTintStrength,
+        Boolean backgroundGrain,
         String pattern,
 
         // buttons
@@ -32,12 +36,15 @@ public record ThemeConfig(
         String titleColor,
 
         // footer
-        Boolean hideBadge
+        Boolean hideBadge,
+        String footerColor
 ) {
     public static ThemeConfig empty() {
         return new ThemeConfig(
-                null, null, null, null, null, null,
+                null,
+                null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null,
-                null, null, null, null, null);
+                null, null, null, null,
+                null, null);
     }
 }

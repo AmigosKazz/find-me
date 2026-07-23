@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { DEFAULT_FONT_ID, fontStack } from "./fonts";
 
 export type BackgroundType = "fill" | "gradient" | "blur" | "pattern" | "image";
+export type BackgroundEffect = "none" | "mono" | "blur" | "halftone";
 export type ButtonStyle = "solid" | "glass" | "outline";
 export type ButtonCorner = "sharp" | "rounded" | "curved" | "pill";
 export type ButtonShadow = "none" | "soft" | "strong" | "hard";
@@ -16,6 +17,10 @@ export type ThemeConfig = {
   backgroundColor?: string | null;
   backgroundColor2?: string | null;
   backgroundImageUrl?: string | null;
+  backgroundEffect?: BackgroundEffect | null;
+  backgroundTint?: string | null;
+  backgroundTintStrength?: number | null;
+  backgroundGrain?: boolean | null;
   pattern?: PatternId | null;
 
   // buttons
@@ -33,6 +38,7 @@ export type ThemeConfig = {
 
   // footer
   hideBadge?: boolean | null;
+  footerColor?: string | null;
 };
 
 export type Preset = {
@@ -306,22 +312,36 @@ export type ResolvedBackground = {
   overlay?: { backgroundImage: string; backgroundSize?: string };
   /** full-bleed image handled separately */
   image?: string;
+  /** visual filter applied to the media layer only */
+  effect: BackgroundEffect;
+  /** color scrim over the media for text legibility (already alpha-composited), or null */
+  tint: string | null;
+  /** subtle grain texture over the media */
+  grain: boolean;
 };
 
 function resolveBackground(t: ResolvedFields): ResolvedBackground {
   const { backgroundType, backgroundColor, backgroundColor2, pattern, dark } = t;
   const tint = dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.07)";
+  const media = {
+    effect: t.backgroundEffect,
+    tint:
+      t.backgroundTintStrength > 0 ? withAlpha(t.backgroundTint, clamp01(t.backgroundTintStrength)) : null,
+    grain: t.backgroundGrain,
+  };
 
   switch (backgroundType) {
     case "gradient":
-      return { color: `linear-gradient(160deg, ${backgroundColor} 0%, ${backgroundColor2} 100%)` };
+      return { ...media, color: `linear-gradient(160deg, ${backgroundColor} 0%, ${backgroundColor2} 100%)` };
     case "image":
       return {
+        ...media,
         color: backgroundColor,
         image: t.backgroundImageUrl || undefined,
       };
     case "blur":
       return {
+        ...media,
         color: backgroundColor,
         overlay: {
           backgroundImage: [
@@ -333,6 +353,7 @@ function resolveBackground(t: ResolvedFields): ResolvedBackground {
       };
     case "pattern":
       return {
+        ...media,
         color: backgroundColor,
         overlay: {
           backgroundImage: patternCss(pattern, backgroundColor, tint),
@@ -341,7 +362,7 @@ function resolveBackground(t: ResolvedFields): ResolvedBackground {
       };
     case "fill":
     default:
-      return { color: backgroundColor };
+      return { ...media, color: backgroundColor };
   }
 }
 
@@ -352,6 +373,10 @@ type ResolvedFields = {
   backgroundColor: string;
   backgroundColor2: string;
   backgroundImageUrl: string | null;
+  backgroundEffect: BackgroundEffect;
+  backgroundTint: string;
+  backgroundTintStrength: number;
+  backgroundGrain: boolean;
   pattern: PatternId;
   dark: boolean;
 };
@@ -360,6 +385,8 @@ export type ResolvedTheme = {
   presetId: string;
   dark: boolean;
   background: ResolvedBackground;
+  /** Adaptive color for the area *around* the framed card on the public page. */
+  backdrop: string;
   pageTextColor: string;
   titleColor: string;
   subTextColor: string;
@@ -376,6 +403,7 @@ export type ResolvedTheme = {
     radius: string;
   };
   hideBadge: boolean;
+  footerColor: string | null;
 };
 
 function pick<T>(override: T | null | undefined, presetValue: T): T {
@@ -398,10 +426,18 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
     backgroundColor,
     backgroundColor2,
     backgroundImageUrl: pick(t.backgroundImageUrl, null),
+    backgroundEffect: pick(t.backgroundEffect, "none"),
+    backgroundTint: pick(t.backgroundTint, dark ? "#000000" : "#ffffff"),
+    backgroundTintStrength: pick(t.backgroundTintStrength, 0),
+    backgroundGrain: Boolean(pick(t.backgroundGrain, false)),
     pattern,
     dark,
   };
 
+  // Over an image wallpaper, muted (translucent) sub-text lets the background
+  // bleed through and tint the letters. Keep it opaque there so text renders
+  // exactly as chosen, independent of the image and its effect/tint.
+  const hasBgImage = backgroundType === "image" && Boolean(fields.backgroundImageUrl);
   const pageTextColor = pick(t.pageTextColor, p.pageTextColor);
   const titleColor = pick(t.titleColor, p.titleColor);
   const buttonStyle = pick(t.buttonStyle, p.buttonStyle);
@@ -416,9 +452,10 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
     presetId: p.id,
     dark,
     background: resolveBackground(fields),
+    backdrop: deriveBackdrop(backgroundColor, dark),
     pageTextColor,
     titleColor,
-    subTextColor: withAlpha(pageTextColor, 0.66),
+    subTextColor: withAlpha(pageTextColor, hasBgImage ? 1 : 0.66),
     pageFontFamily: fontStack(pageFontId),
     titleFontFamily: fontStack(titleFontId),
     pageFontId,
@@ -432,8 +469,44 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
       radius: CORNER_RADIUS[buttonCorner],
     },
     hideBadge: Boolean(pick(t.hideBadge, false)),
+    footerColor: pick(t.footerColor, null),
   };
 }
+
+function clamp01(n: number): number {
+  return Math.max(0, Math.min(1, n));
+}
+
+/** CSS `filter` value for the media wallpaper layer given its effect. */
+export function backgroundFilter(effect: BackgroundEffect): string | undefined {
+  switch (effect) {
+    case "mono":
+      return "grayscale(1)";
+    case "blur":
+      return "blur(14px)";
+    case "halftone":
+      return "grayscale(1) contrast(1.25) brightness(1.05)";
+    case "none":
+    default:
+      return undefined;
+  }
+}
+
+/** Overlay layer that fakes a halftone dot screen above a grayscale image. */
+export const HALFTONE_OVERLAY: CSSProperties = {
+  backgroundImage: "radial-gradient(currentColor 32%, transparent 34%)",
+  backgroundSize: "5px 5px",
+  color: "rgba(0,0,0,0.55)",
+  mixBlendMode: "multiply",
+};
+
+/** Tiled SVG fractal-noise grain, applied as a faint overlay. */
+export const GRAIN_OVERLAY: CSSProperties = {
+  backgroundImage:
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+  opacity: 0.14,
+  mixBlendMode: "overlay",
+};
 
 const SHADOW_CSS: Record<ButtonShadow, string> = {
   none: "none",
@@ -476,13 +549,10 @@ export function buttonStyle(t: ResolvedTheme): CSSProperties {
   };
 }
 
-/** CSS layers to paint the page background, applied to the root element. */
+/** Base fill for the framed card. Image wallpapers are painted as their own
+ *  layer by the template (so effects/tint/grain apply to the image only). */
 export function pageBackgroundStyle(t: ResolvedTheme): CSSProperties {
-  const bg = t.background;
-  if (bg.image) {
-    return { background: `url('${bg.image}') center / cover no-repeat, ${bg.color}` };
-  }
-  return { background: bg.color };
+  return { background: t.background.color };
 }
 
 // -------- color utils --------
@@ -505,6 +575,22 @@ export function withAlpha(hex: string, alpha: number): string {
   const rgb = parseHex(hex);
   if (!rgb) return hex;
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+/** Lighten (ratio > 0) or darken (ratio < 0) a hex color toward white/black. */
+export function shade(hex: string, ratio: number): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return hex;
+  const target = ratio < 0 ? 0 : 255;
+  const r = Math.abs(ratio);
+  const f = (c: number) => Math.round(c + (target - c) * r);
+  return `rgb(${f(rgb[0])}, ${f(rgb[1])}, ${f(rgb[2])})`;
+}
+
+/** Backdrop around the framed card: a calmer shade of the wallpaper so the card
+ *  (which carries the real wallpaper) separates and casts a visible shadow. */
+function deriveBackdrop(hex: string, dark: boolean): string {
+  return dark ? shade(hex, 0.14) : shade(hex, -0.12);
 }
 
 export function isDark(hex: string, fallback = false): boolean {

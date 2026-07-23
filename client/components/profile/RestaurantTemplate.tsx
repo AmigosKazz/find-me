@@ -2,7 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, profileBits, SocialRow } from "./shared";
 
 export default function RestaurantTemplate({ profile }: { profile: PublicProfile }) {
   const { name, initial, socials } = profileBits(profile);
@@ -16,9 +16,14 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
     ? `https://www.google.com/maps?q=${encodeURIComponent(d.address)}&output=embed`
     : null;
 
+  const frame = frameColors("#fdf3ec", false);
+
   return (
-    <main className="min-h-dvh w-full bg-[#fdf3ec] text-ink">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col px-6 pb-16 pt-14 sm:pt-20">
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
+      <div
+        className={`${FRAME} max-w-[640px] px-6 pb-16 pt-14 text-ink sm:pt-20`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
         {/* header */}
         <header className="animate-[fadeUp_0.5s_ease-out] flex flex-col items-center text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.4em] text-wine/70">
@@ -37,7 +42,7 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
             <p className="mt-2 text-sm font-semibold italic text-ink-soft">{d.tagline}</p>
           )}
           {profile.bio && (
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-soft">{profile.bio}</p>
+            <p className="mt-3 max-w-md text-[15px] font-semibold leading-relaxed text-ink-soft">{profile.bio}</p>
           )}
         </header>
 

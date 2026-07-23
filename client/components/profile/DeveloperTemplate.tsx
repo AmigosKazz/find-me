@@ -2,7 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, orderSocials, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, orderSocials, profileBits, SocialRow } from "./shared";
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace";
 
@@ -12,25 +12,30 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
   const projects = d.projects ?? [];
   const stack = d.stack ?? [];
   const featured = orderSocials(socials, ["github", "linkedin", "dribbble", "behance"]);
+  const frame = frameColors("#14121d", true);
 
   return (
-    <main className="relative min-h-dvh w-full overflow-x-clip bg-[#14121d] text-white">
-      {/* blueprint grid + glow */}
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-[#6d5df6]/25 blur-[110px]"
-      />
+        className={`${FRAME} max-w-[680px] text-white`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
+        {/* blueprint grid + glow */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
+            backgroundSize: "44px 44px",
+          }}
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-[#6d5df6]/25 blur-[110px]"
+        />
 
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[680px] flex-col px-6 pb-16 pt-14 sm:pt-20">
+        <div className="relative flex w-full flex-1 flex-col px-6 pb-16 pt-14 sm:pt-20">
         {/* prompt */}
         <p
           className="animate-[fadeUp_0.5s_ease-out] text-[13px] font-medium text-mint"
@@ -59,7 +64,7 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
               </p>
             )}
             {profile.bio && (
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-white/65">{profile.bio}</p>
+              <p className="mt-2 max-w-md text-sm font-semibold leading-relaxed text-white/65">{profile.bio}</p>
             )}
           </div>
         </header>
@@ -181,8 +186,9 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
           </section>
         )}
 
-        <div className="flex justify-center">
-          <FindMeBadge tone="dark" />
+          <div className="flex justify-center">
+            <FindMeBadge tone="dark" />
+          </div>
         </div>
       </div>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { HexColorPicker } from "react-colorful";
 
 export function Field({
   label,
@@ -40,7 +41,7 @@ export function FieldBlock({
   );
 }
 
-/** Hex color swatch + native picker, mirrors Linktree's color rows. */
+/** Color swatch that opens a graphical picker (saturation area + hue slider). */
 export function ColorField({
   label,
   hint,
@@ -52,44 +53,81 @@ export function ColorField({
   value: string;
   onChange: (v: string) => void;
 }) {
-  const [text, setText] = useState(value);
-  // Resync the editable hex when the value changes upstream (preset swap, picker).
-  const [lastValue, setLastValue] = useState(value);
-  if (value !== lastValue) {
-    setLastValue(value);
-    setText(value);
-  }
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const safe = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value) ? value : "#000000";
 
-  function commit(v: string) {
-    const hex = v.startsWith("#") ? v : `#${v}`;
-    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)) onChange(hex);
-  }
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
 
   return (
     <Field label={label} hint={hint}>
-      <label className="flex cursor-pointer items-center gap-2 rounded-full border border-ink/10 bg-white py-1.5 pl-1.5 pr-3 shadow-sm transition-colors hover:border-ink/25">
-        <span
-          className="size-8 rounded-full ring-1 ring-inset ring-black/10"
-          style={{ background: value }}
-        />
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={(e) => commit(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && commit((e.target as HTMLInputElement).value)}
-          spellCheck={false}
-          className="w-[74px] bg-transparent font-mono text-xs uppercase text-ink-soft outline-none"
-          aria-label={`${label} hex`}
-        />
-        <input
-          type="color"
-          value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#000000"}
-          onChange={(e) => onChange(e.target.value)}
-          className="sr-only"
-          aria-label={`${label} picker`}
-        />
-      </label>
+      <div ref={ref} className="relative">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={`${label} color`}
+          aria-expanded={open}
+          className="flex cursor-pointer items-center gap-2 rounded-full border border-ink/10 bg-white py-1.5 pl-1.5 pr-3 shadow-sm transition-colors hover:border-ink/25"
+        >
+          <span
+            className="size-8 rounded-full ring-1 ring-inset ring-black/10"
+            style={{ background: value }}
+          />
+          <span className="font-mono text-xs uppercase text-ink-soft">{value}</span>
+        </button>
+        {open && (
+          <div className="absolute right-0 z-30 mt-2 rounded-2xl border border-ink/10 bg-white p-3 shadow-pop">
+            <HexColorPicker color={safe} onChange={onChange} />
+          </div>
+        )}
+      </div>
     </Field>
+  );
+}
+
+/** Labeled range slider returning a 0–1 value, shown as a percentage. */
+export function Slider({
+  label,
+  hint,
+  value,
+  onChange,
+  min = 0,
+  max = 1,
+  step = 0.01,
+}: {
+  label: string;
+  hint?: string;
+  value: number;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+}) {
+  return (
+    <div className="py-3.5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-ink">{label}</p>
+        <span className="font-mono text-xs text-ink-soft">{Math.round(value * 100)}%</span>
+      </div>
+      {hint && <p className="mt-0.5 text-xs text-ink-soft">{hint}</p>}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink/10 accent-ink"
+        aria-label={label}
+      />
+    </div>
   );
 }
 
@@ -109,12 +147,12 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${
+      className={`relative h-6 w-11 shrink-0 rounded-full p-0 transition-colors duration-200 ${
         checked ? "bg-ink" : "bg-ink/15"
       }`}
     >
       <span
-        className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ${
+        className={`absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ${
           checked ? "translate-x-[22px]" : "translate-x-0.5"
         }`}
       />

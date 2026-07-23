@@ -1,33 +1,65 @@
 "use client";
 
 import type { PublicProfile } from "@/lib/api";
-import { buttonStyle, pageBackgroundStyle, resolveTheme } from "@/lib/theme";
+import {
+  backgroundFilter,
+  buttonStyle,
+  GRAIN_OVERLAY,
+  HALFTONE_OVERLAY,
+  pageBackgroundStyle,
+  resolveTheme,
+} from "@/lib/theme";
 import ContentBlocks from "./ContentBlocks";
 import FontLoader from "./FontLoader";
-import { Avatar, Ext, FindMeBadge, profileBits, ShareButton, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, profileBits, ShareButton, SocialRow } from "./shared";
 
 export default function ClassicTemplate({ profile }: { profile: PublicProfile }) {
   const t = resolveTheme(profile.theme);
   const { name, initial, socials } = profileBits(profile);
+  const title = name.startsWith("@") ? name : `@${name}`;
+  const bg = t.background;
+  const mediaFilter = backgroundFilter(bg.effect);
 
   return (
     <main
       className="@container min-h-dvh w-full"
-      style={{ background: t.dark ? "#0c0c10" : "#e7e5e0" }}
+      style={{ background: t.backdrop }}
     >
       <FontLoader ids={[t.pageFontId, t.titleFontId]} />
-      {/* Framed card once the container is wide (desktop); full-bleed otherwise
-          — so the admin preview and mobile both render edge-to-edge. */}
+      {/* Framed card once the container is wide (desktop): rounded top, flush to
+          the bottom edge; full-bleed otherwise so the preview/mobile match. */}
       <div
-        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden @2xl:mt-6 @2xl:min-h-[calc(100dvh-1.5rem)] @2xl:rounded-t-[2.4rem] @2xl:border @2xl:border-b-0 @2xl:shadow-2xl"
+        className={`${FRAME} max-w-[620px]`}
         style={{
           ...pageBackgroundStyle(t),
           fontFamily: t.pageFontFamily,
-          borderColor: t.dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.06)",
+          borderColor: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)",
         }}
       >
-        {t.background.overlay && (
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={t.background.overlay} />
+        {/* Image wallpaper layers — filtered independently of the content. */}
+        {bg.image && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bg-cover bg-center"
+            style={{
+              backgroundImage: `url('${bg.image}')`,
+              filter: mediaFilter,
+              inset: bg.effect === "blur" ? "-28px" : 0,
+            }}
+          />
+        )}
+        {bg.image && bg.effect === "halftone" && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={HALFTONE_OVERLAY} />
+        )}
+        {bg.image && bg.tint && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: bg.tint }} />
+        )}
+        {bg.image && bg.grain && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={GRAIN_OVERLAY} />
+        )}
+
+        {bg.overlay && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={bg.overlay} />
         )}
 
         <ShareButton
@@ -53,11 +85,11 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
               className="mt-5 text-center text-2xl font-bold tracking-tight"
               style={{ color: t.titleColor, fontFamily: t.titleFontFamily }}
             >
-              {name}
+              {title}
             </h1>
             {profile.bio && (
               <p
-                className="mt-2.5 max-w-sm text-center text-sm leading-relaxed"
+                className="mt-2.5 max-w-sm text-center text-sm font-semibold leading-relaxed"
                 style={{ color: t.subTextColor }}
               >
                 {profile.bio}
@@ -99,7 +131,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             )}
           </div>
 
-          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} />}
+          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.footerColor} />}
         </div>
       </div>
     </main>

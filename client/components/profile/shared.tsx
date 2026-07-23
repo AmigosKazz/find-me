@@ -3,7 +3,26 @@
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import type { PublicProfile } from "@/lib/api";
+import { shade } from "@/lib/theme";
 import { NETWORKS } from "@/components/admin/socialNetworks";
+import LogoMark from "@/components/ui/LogoMark";
+
+/** Framed-card classes shared by every template: full-bleed on mobile so the
+ *  preview/phone match, then a rounded-top bordered card once the container is
+ *  wide (@2xl desktop). Bottom stays flush to the edge (no radius, no border). */
+export const FRAME =
+  "relative mx-auto flex min-h-dvh w-full flex-col overflow-hidden @2xl:mt-6 @2xl:min-h-[calc(100dvh-1.5rem)] @2xl:rounded-t-[2.4rem] @2xl:border @2xl:border-b-0 @2xl:shadow-2xl";
+
+/** Colors for a flat-background template's framed card: the card keeps the
+ *  template's base color while `main` around it uses a calmer shade so the
+ *  border/shadow read on desktop (mirrors ClassicTemplate's wallpaper backdrop). */
+export function frameColors(baseHex: string, dark: boolean) {
+  return {
+    backdrop: dark ? shade(baseHex, 0.14) : shade(baseHex, -0.12),
+    card: baseHex,
+    borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.10)",
+  };
+}
 
 export type SocialEntry = {
   id: string;
@@ -13,13 +32,14 @@ export type SocialEntry = {
 };
 
 export function profileBits(profile: PublicProfile) {
-  const name = profile.displayName || `@${profile.username}`;
+  const handle = `@${profile.username}`;
+  const name = profile.displayName || handle;
   const initial = (profile.displayName || profile.username).charAt(0).toUpperCase();
   const socials: SocialEntry[] = NETWORKS.flatMap((n) => {
     const value = profile.socials?.[n.id];
     return value ? [{ id: n.id, label: n.label, href: n.render(value), icon: n.icon }] : [];
   });
-  return { name, initial, socials };
+  return { name, handle, initial, socials };
 }
 
 /** Socials matching `ids` first (in that order), then the rest. */
@@ -89,27 +109,26 @@ export function SocialRow({
 
 export function FindMeBadge({
   tone = "light",
+  color,
   className = "",
 }: {
   tone?: "light" | "dark";
+  /** Overrides the tone-based color (footer color from the theme). */
+  color?: string | null;
   className?: string;
 }) {
   return (
     <Link
       href="/"
-      className={`mt-auto inline-flex items-center gap-1.5 pt-14 text-xs font-bold tracking-wide opacity-70 transition-opacity hover:opacity-100 ${
-        tone === "dark" ? "text-white" : "text-ink"
+      style={color ? { color } : undefined}
+      className={`mt-auto inline-flex items-center gap-1.5 pt-14 text-xs font-semibold tracking-wide opacity-80 transition-opacity hover:opacity-100 ${
+        color ? "" : tone === "dark" ? "text-white" : "text-ink"
       } ${className}`}
     >
-      <span
-        aria-hidden
-        className={`grid size-4 place-items-center rounded-full text-[9px] ${
-          tone === "dark" ? "bg-white text-ink" : "bg-ink text-cream"
-        }`}
-      >
-        ✦
+      <LogoMark className="size-[1.1em]" />
+      <span>
+        Powered by <span className="font-logo text-sm font-bold">Find-me</span>
       </span>
-      find-me
     </Link>
   );
 }

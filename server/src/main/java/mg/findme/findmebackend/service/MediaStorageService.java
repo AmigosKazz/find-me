@@ -33,9 +33,6 @@ public class MediaStorageService {
 
     /** Validates and uploads an image to R2, returning its public URL. */
     public String uploadImage(UUID userId, MultipartFile file, String folder) {
-        if (r2Properties.publicAvatarsBaseUrl() == null || r2Properties.publicAvatarsBaseUrl().isBlank()) {
-            throw new InvalidUploadException("Photo storage is not configured yet.");
-        }
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
             throw new InvalidUploadException("Unsupported image type. Use JPEG, PNG or WebP.");
@@ -43,8 +40,14 @@ public class MediaStorageService {
         if (file.getSize() > MAX_IMAGE_BYTES) {
             throw new InvalidUploadException("Image must be 5 MB or smaller.");
         }
+        return put(userId, file, folder, contentType);
+    }
 
-        String ext = MIME_TO_EXT.getOrDefault(contentType, ".jpg");
+    private String put(UUID userId, MultipartFile file, String folder, String contentType) {
+        if (r2Properties.publicAvatarsBaseUrl() == null || r2Properties.publicAvatarsBaseUrl().isBlank()) {
+            throw new InvalidUploadException("Media storage is not configured yet.");
+        }
+        String ext = MIME_TO_EXT.getOrDefault(contentType, ".bin");
         String key = folder == null || folder.isBlank()
                 ? userId + "/" + UUID.randomUUID() + ext
                 : userId + "/" + folder + "/" + UUID.randomUUID() + ext;
