@@ -22,6 +22,7 @@ import mg.findme.findmebackend.model.dto.ResendVerificationRequest;
 import mg.findme.findmebackend.model.dto.ResetPasswordRequest;
 import mg.findme.findmebackend.model.dto.VerifyEmailRequest;
 import mg.findme.findmebackend.model.entity.User;
+import mg.findme.findmebackend.model.enums.ProfileType;
 import mg.findme.findmebackend.model.enums.Role;
 import mg.findme.findmebackend.repository.UserRepository;
 import mg.findme.findmebackend.security.CustomUserDetails;
@@ -85,6 +86,7 @@ public class AuthService {
                 .emailVerified(false)
                 .verificationCode(code)
                 .verificationCodeExpiresAt(Instant.now().plus(CODE_TTL))
+                .profileType(request.profileType() == null ? ProfileType.CLASSIC : request.profileType())
                 .build();
 
         userRepository.save(user);
@@ -267,7 +269,11 @@ public class AuthService {
                         user.getRole(),
                         user.getDisplayName(),
                         user.getBio(),
-                        user.getAvatarUrl()
+                        user.getAvatarUrl(),
+                        user.getSocials(),
+                        user.getTheme(),
+                        user.getProfileType(),
+                        user.getTemplateData()
                 )
         );
     }

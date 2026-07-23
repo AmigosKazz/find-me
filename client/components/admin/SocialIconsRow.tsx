@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import type { NetworkConfig, SocialLinks } from "@/lib/social";
-import { NETWORKS } from "./socialNetworks";
+import { NETWORKS, POPULAR_IDS } from "./socialNetworks";
 
 type Props = {
   links: SocialLinks;
@@ -9,31 +10,42 @@ type Props = {
 };
 
 export default function SocialIconsRow({ links, onPick }: Props) {
+  const [showAll, setShowAll] = useState(false);
+
+  const added = NETWORKS.filter((n) => links[n.id]);
+  const popular = NETWORKS.filter((n) => POPULAR_IDS.includes(n.id) && !links[n.id]);
+  const rest = NETWORKS.filter((n) => !POPULAR_IDS.includes(n.id) && !links[n.id]);
+
+  const visible = showAll ? [...added, ...popular, ...rest] : [...added, ...popular];
+
   return (
-    <div className="mt-2.5 flex items-center gap-1.5">
-      {NETWORKS.map((network) => {
-        const added = Boolean(links[network.id]);
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      {visible.map((network) => {
+        const isAdded = Boolean(links[network.id]);
         return (
           <button
             key={network.id}
             type="button"
             onClick={() => onPick(network)}
-            aria-label={added ? `Edit ${network.label}` : `Add ${network.label}`}
-            className={`relative grid size-8 place-items-center rounded-full transition-colors ${
-              added
-                ? "bg-ink text-cream"
-                : "bg-ink/[0.06] text-ink-soft hover:bg-ink/10 hover:text-ink"
+            aria-label={isAdded ? `Edit ${network.label}` : `Add ${network.label}`}
+            className={`transition-colors [&>svg]:size-6 ${
+              isAdded ? "text-ink" : "text-ink-soft/40 hover:text-ink"
             }`}
           >
-            <span className="[&>svg]:size-4">{network.icon}</span>
-            {!added && (
-              <span className="pointer-events-none absolute -right-0.5 -top-0.5 grid size-3.5 place-items-center rounded-full border-2 border-cream bg-ink text-[9px] font-bold leading-none text-cream">
-                +
-              </span>
-            )}
+            {network.icon}
           </button>
         );
       })}
+
+      {!showAll && rest.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
+        >
+          Add more
+        </button>
+      )}
     </div>
   );
 }

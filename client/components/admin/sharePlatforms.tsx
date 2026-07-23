@@ -34,8 +34,8 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "instagram",
     label: "Instagram",
-    iconBg: "bg-coral/12",
-    iconColor: "text-coral",
+    iconBg: "bg-gradient-to-br from-[#f09433] via-[#dc2743] to-[#bc1888]",
+    iconColor: "text-white",
     action: { kind: "copy", hint: "Link copied — paste it in your Instagram story or bio." },
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -48,8 +48,8 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "facebook",
     label: "Facebook",
-    iconBg: "bg-[#1877f2]/12",
-    iconColor: "text-[#1877f2]",
+    iconBg: "bg-[#1877f2]",
+    iconColor: "text-white",
     action: { kind: "intent", build: (url) => `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -60,7 +60,7 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "snapchat",
     label: "Snapchat",
-    iconBg: "bg-sun/25",
+    iconBg: "bg-[#FFFC00]",
     iconColor: "text-ink",
     action: { kind: "copy", hint: "Link copied — paste it in your Snap." },
     icon: (
@@ -72,8 +72,8 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "whatsapp",
     label: "WhatsApp",
-    iconBg: "bg-mint/15",
-    iconColor: "text-mint",
+    iconBg: "bg-[#25D366]",
+    iconColor: "text-white",
     action: { kind: "intent", build: (url) => `https://wa.me/?text=${enc(`${SHARE_TEXT} ${url}`)}` },
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -84,8 +84,8 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "x",
     label: "X",
-    iconBg: "bg-ink/8",
-    iconColor: "text-ink",
+    iconBg: "bg-black",
+    iconColor: "text-white",
     action: { kind: "intent", build: (url) => `https://twitter.com/intent/tweet?text=${enc(SHARE_TEXT)}&url=${enc(url)}` },
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -96,8 +96,8 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "messenger",
     label: "Messenger",
-    iconBg: "bg-sky/15",
-    iconColor: "text-sky",
+    iconBg: "bg-gradient-to-br from-[#00B2FF] to-[#006AFF]",
+    iconColor: "text-white",
     action: { kind: "copy", hint: "Link copied — paste it in Messenger." },
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -108,8 +108,8 @@ export const SHARE_PLATFORMS: SharePlatform[] = [
   {
     id: "email",
     label: "Email",
-    iconBg: "bg-primary/12",
-    iconColor: "text-primary",
+    iconBg: "bg-primary",
+    iconColor: "text-white",
     action: { kind: "intent", build: (url) => `mailto:?subject=${enc(SHARE_TEXT)}&body=${enc(url)}` },
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

@@ -9,6 +9,7 @@ import PasswordField from "@/components/auth/PasswordField";
 import SocialButtons from "@/components/auth/SocialButtons";
 import { api, ApiError } from "@/lib/api";
 import { setToken } from "@/lib/auth";
+import { TEMPLATES, type ProfileType } from "@/lib/templates";
 
 const field =
   "peer h-14 w-full rounded-2xl border border-ink/12 bg-white/70 px-4 pt-4 text-sm font-medium outline-none transition-all duration-200 placeholder:text-transparent focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/5";
@@ -38,9 +39,10 @@ function BackButton({ onClick }: { onClick: () => void }) {
 
 export default function RegisterWizard() {
   const router = useRouter();
-  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
+  const [profileType, setProfileType] = useState<ProfileType>("classic");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState<string[]>(Array(6).fill(""));
   const [error, setError] = useState<string | null>(null);
@@ -83,8 +85,8 @@ export default function RegisterWizard() {
     setError(null);
     setSubmitting(true);
     try {
-      await api.register({ email, username, password });
-      setStep(3);
+      await api.register({ email, username, password, profileType });
+      setStep(4);
     } catch (err) {
       setError(err instanceof ApiError ? err.body.message || "Registration failed" : "Network error");
     } finally {
@@ -227,11 +229,69 @@ export default function RegisterWizard() {
     );
   }
 
-  /* STEP 3 — password */
+  /* STEP 3 — category */
   if (step === 2) {
     return (
       <div>
         <BackButton onClick={() => setStep(1)} />
+        <div className="mb-8">
+          <h1 className="font-hero text-[clamp(2.4rem,5vw,3.4rem)] font-normal leading-[1.02] tracking-tight">
+            What do you <Mark bg="bg-sun shadow-sun/60" text="text-ink">create</Mark>?
+          </h1>
+          <p className="mt-3 text-base text-ink-soft">
+            We&apos;ll shape your page around it — you can change this anytime.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Page template">
+          {TEMPLATES.map((tpl) => {
+            const selected = profileType === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setProfileType(tpl.id)}
+                className={`group flex items-center gap-3 rounded-2xl border-2 bg-white/70 p-3 text-left transition-all duration-200 ${
+                  selected
+                    ? "border-ink bg-white shadow-card"
+                    : "border-ink/10 hover:border-ink/30 hover:bg-white"
+                }`}
+              >
+                <span
+                  className="grid size-10 shrink-0 place-items-center rounded-xl text-sm text-white/90 transition-transform duration-300 group-hover:-rotate-6"
+                  style={{ background: tpl.swatch }}
+                  aria-hidden
+                >
+                  {tpl.icon}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] font-bold text-ink">{tpl.label}</span>
+                  <span className="block truncate text-[11px] font-medium text-ink-soft">
+                    {tpl.audience}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <Magnetic strength={0.2} className="mt-5 block w-full">
+          <button type="button" onClick={() => setStep(3)} className={primaryBtn}>
+            Continue
+            <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>→</span>
+          </button>
+        </Magnetic>
+      </div>
+    );
+  }
+
+  /* STEP 4 — password */
+  if (step === 3) {
+    return (
+      <div>
+        <BackButton onClick={() => setStep(2)} />
         <div className="mb-8">
           <h1 className="font-hero text-[clamp(2.4rem,5vw,3.4rem)] font-normal leading-[1.02] tracking-tight">
             Secure your <Mark bg="bg-primary shadow-primary/60">page</Mark>.
@@ -272,10 +332,10 @@ export default function RegisterWizard() {
     );
   }
 
-  /* STEP 4 — verify code */
+  /* STEP 5 — verify code */
   return (
     <div>
-      <BackButton onClick={() => setStep(2)} />
+      <BackButton onClick={() => setStep(3)} />
       <div className="mb-8">
         <h1 className="font-hero text-[clamp(2.4rem,5vw,3.4rem)] font-normal leading-[1.02] tracking-tight">
           Check your <Mark bg="bg-mint shadow-mint/60" text="text-ink">inbox</Mark>.

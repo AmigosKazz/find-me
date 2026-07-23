@@ -1,4 +1,8 @@
 import { getToken } from "./auth";
+import type { ThemeConfig } from "./theme";
+import type { ProfileType, TemplateData } from "./templates";
+
+export type Socials = Record<string, string>;
 
 export type UserInfo = {
   id: string;
@@ -8,6 +12,38 @@ export type UserInfo = {
   displayName: string | null;
   bio: string | null;
   avatarUrl: string | null;
+  socials: Socials;
+  theme: ThemeConfig;
+  profileType: ProfileType;
+  templateData: TemplateData;
+};
+
+export type BlockType = "link" | "gallery" | "booking" | "map";
+
+/** Type-specific payload: thumbnail (link), images (gallery), address (map). */
+export type BlockData = {
+  thumbnail?: string;
+  images?: string[];
+  address?: string;
+};
+
+export type PublicLink = {
+  title: string;
+  url: string | null;
+  type: BlockType;
+  data: BlockData | null;
+};
+
+export type PublicProfile = {
+  username: string;
+  displayName: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  socials: Socials;
+  theme: ThemeConfig;
+  profileType: ProfileType;
+  templateData: TemplateData;
+  links: PublicLink[];
 };
 
 export type AuthResponse = {
@@ -60,7 +96,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  register: (data: { email: string; username: string; password: string }) =>
+  register: (data: { email: string; username: string; password: string; profileType?: ProfileType }) =>
     request<AuthResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
@@ -104,11 +140,21 @@ export const api = {
 
   me: () => request<AuthResponse>("/auth/me"),
 
-  updateProfile: (data: { displayName?: string | null; bio?: string | null }) =>
+  updateProfile: (data: {
+    displayName?: string | null;
+    bio?: string | null;
+    socials?: Socials;
+    theme?: ThemeConfig;
+    profileType?: ProfileType;
+    templateData?: TemplateData;
+  }) =>
     request<UserInfo>("/users/me", {
       method: "PATCH",
       body: JSON.stringify(data),
     }),
+
+  publicProfile: (username: string) =>
+    request<PublicProfile>(`/public/${encodeURIComponent(username)}`),
 
   uploadAvatar: (file: File) => {
     const form = new FormData();
@@ -120,18 +166,29 @@ export const api = {
 
   links: {
     list: () => request<LinkItem[]>("/links"),
-    create: (data: { title: string; url: string }) =>
+    create: (data: { title: string; url?: string; type?: BlockType; data?: BlockData }) =>
       request<LinkItem>("/links", { method: "POST", body: JSON.stringify(data) }),
-    update: (id: string, data: { title?: string; url?: string; active?: boolean }) =>
-      request<LinkItem>(`/links/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    update: (
+      id: string,
+      data: { title?: string; url?: string; active?: boolean; data?: BlockData },
+    ) => request<LinkItem>(`/links/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
     remove: (id: string) => request<void>(`/links/${id}`, { method: "DELETE" }),
+    reorder: (ids: string[]) =>
+      request<LinkItem[]>("/links/reorder", { method: "PATCH", body: JSON.stringify({ ids }) }),
+    uploadImage: (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return request<{ url: string }>("/links/uploads", { method: "POST", body: form });
+    },
   },
 };
 
 export type LinkItem = {
   id: string;
   title: string;
-  url: string;
+  url: string | null;
   position: number;
   active: boolean;
+  type: BlockType;
+  data: BlockData | null;
 };

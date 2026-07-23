@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AddLinkModal from "@/components/admin/AddLinkModal";
+import AddContentModal from "@/components/admin/AddContentModal";
 import AvatarUploadModal from "@/components/admin/AvatarUploadModal";
 import LinkCard from "@/components/admin/LinkCard";
 import SocialIconModal from "@/components/admin/SocialIconModal";
 import SocialIconsRow from "@/components/admin/SocialIconsRow";
 import TitleBioModal from "@/components/admin/TitleBioModal";
+import PhonePreview from "@/components/admin/design/PhonePreview";
 import { useAdmin } from "../AdminContext";
 import { api, type LinkItem } from "@/lib/api";
-import { setSocial, getSocial, type NetworkConfig, type SocialLinks } from "@/lib/social";
+import type { NetworkConfig } from "@/lib/social";
 
 function PlusIcon() {
   return (
@@ -24,19 +25,33 @@ export default function LinksPage() {
   const avatar = user.avatarUrl;
   const [bioOpen, setBioOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [socialLinks, setSocialLinks] = useState<SocialLinks>({});
+  const socialLinks = user.socials ?? {};
   const [socialNetwork, setSocialNetwork] = useState<NetworkConfig | null>(null);
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [addLinkOpen, setAddLinkOpen] = useState(false);
   const [editLink, setEditLink] = useState<LinkItem | null>(null);
-
-  useEffect(() => {
-    setSocialLinks(getSocial(user.id));
-  }, [user.id]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   useEffect(() => {
     api.links.list().then(setLinks).catch(() => setLinks([]));
   }, []);
+
+  function saveSocials(next: Record<string, string>) {
+    api.updateProfile({ socials: next }).then(setUser).catch(() => {});
+  }
+
+  function onDrop(target: number) {
+    if (dragIndex === null || dragIndex === target) {
+      setDragIndex(null);
+      return;
+    }
+    const next = [...links];
+    const [moved] = next.splice(dragIndex, 1);
+    next.splice(target, 0, moved);
+    setLinks(next);
+    setDragIndex(null);
+    api.links.reorder(next.map((l) => l.id)).then(setLinks).catch(() => {});
+  }
 
   function upsertLink(saved: LinkItem) {
     setLinks((prev) => {
@@ -57,8 +72,14 @@ export default function LinksPage() {
   const title = user.displayName || `@${user.username}`;
   const initial = (user.displayName || user.username).charAt(0).toUpperCase();
 
+  const previewLinks = links
+    .filter((l) => l.active)
+    .map((l) => ({ title: l.title, url: l.url, type: l.type, data: l.data }));
+
   return (
-    <div className="flex flex-1 flex-col items-center gap-8 px-8 py-12">
+    <div className="flex h-full flex-col lg:flex-row lg:overflow-hidden">
+      {/* Left: profile + links editor (scrolls) */}
+      <div className="flex flex-1 flex-col items-center gap-8 overflow-y-auto px-8 py-12">
       <div className="w-full max-w-xl">
         <div className="flex items-start gap-5">
           <button
@@ -107,19 +128,30 @@ export default function LinksPage() {
           className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-coral text-sm font-semibold text-white shadow-pop transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]"
         >
           <PlusIcon />
-          Add link
+          Add content
         </button>
 
         {links.length > 0 && (
           <div className="mt-6 flex flex-col gap-3">
-            {links.map((link) => (
-              <LinkCard
+            {links.map((link, i) => (
+              <div
                 key={link.id}
-                link={link}
-                onEdit={openEdit}
-                onChanged={upsertLink}
-                onDeleted={(id) => setLinks((prev) => prev.filter((l) => l.id !== id))}
-              />
+                draggable
+                onDragStart={() => setDragIndex(i)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => onDrop(i)}
+                onDragEnd={() => setDragIndex(null)}
+                className={`cursor-grab transition-opacity active:cursor-grabbing ${
+                  dragIndex === i ? "opacity-40" : ""
+                }`}
+              >
+                <LinkCard
+                  link={link}
+                  onEdit={openEdit}
+                  onChanged={upsertLink}
+                  onDeleted={(id) => setLinks((prev) => prev.filter((l) => l.id !== id))}
+                />
+              </div>
             ))}
           </div>
         )}
@@ -131,12 +163,25 @@ export default function LinksPage() {
             Show the world who you are.
           </p>
           <p className="mt-1 max-w-sm text-sm text-ink-soft">
-            Add your first link to get started.
+            Add your first link, gallery or booking to get started.
           </p>
         </div>
       )}
+      </div>
 
-      <AddLinkModal
+      {/* Right: live preview — stays pinned while the left scrolls */}
+      <div className="hidden shrink-0 border-l border-ink/10 bg-cream-2/40 lg:flex lg:w-[460px]">
+        <div className="flex h-full w-full items-center justify-center px-6 py-8">
+          <PhonePreview
+            user={user}
+            theme={user.theme}
+            profileType={user.profileType}
+            links={previewLinks}
+          />
+        </div>
+      </div>
+
+      <AddContentModal
         open={addLinkOpen}
         onClose={() => setAddLinkOpen(false)}
         editLink={editLink}
@@ -163,16 +208,11 @@ export default function LinksPage() {
         network={socialNetwork}
         currentValue={socialNetwork ? socialLinks[socialNetwork.id] : undefined}
         onClose={() => setSocialNetwork(null)}
-        onSave={(id, value) => {
-          const next = { ...socialLinks, [id]: value };
-          setSocialLinks(next);
-          setSocial(user.id, next);
-        }}
+        onSave={(id, value) => saveSocials({ ...socialLinks, [id]: value })}
         onRemove={(id) => {
           const next = { ...socialLinks };
           delete next[id];
-          setSocialLinks(next);
-          setSocial(user.id, next);
+          saveSocials(next);
         }}
       />
     </div>
