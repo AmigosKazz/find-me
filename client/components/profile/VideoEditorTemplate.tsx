@@ -3,7 +3,7 @@
 import type { PublicProfile } from "@/lib/api";
 import { toEmbedUrl } from "@/lib/templates";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, orderSocials, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, orderSocials, profileBits, SocialRow } from "./shared";
 
 function FilmStrip() {
   return (
@@ -23,10 +23,14 @@ export default function VideoEditorTemplate({ profile }: { profile: PublicProfil
     .map((v) => ({ ...v, embed: toEmbedUrl(v.url) }))
     .filter((v) => v.title || v.embed);
   const featured = orderSocials(socials, ["youtube", "instagram", "x"]);
+  const frame = frameColors("#0c0b11", true);
 
   return (
-    <main className="min-h-dvh w-full bg-[#0c0b11] text-white">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[760px] flex-col px-5 pb-16 pt-14 sm:px-8 sm:pt-20">
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
+      <div
+        className={`${FRAME} max-w-[760px] px-5 pb-16 pt-14 text-white sm:px-8 sm:pt-20`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
         <FilmStrip />
 
         {/* header */}

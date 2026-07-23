@@ -2,7 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, profileBits, SocialRow } from "./shared";
 
 export default function CoachTemplate({ profile }: { profile: PublicProfile }) {
   const { name, initial, socials } = profileBits(profile);
@@ -10,13 +10,18 @@ export default function CoachTemplate({ profile }: { profile: PublicProfile }) {
   const offers = d.offers ?? [];
   const testimonials = d.testimonials ?? [];
   const booking = d.bookingUrl;
+  const frame = frameColors("#fbf7f0", false);
 
   return (
-    <main className="min-h-dvh w-full bg-cream text-ink">
-      {/* soft mint wash behind the header */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(70%_100%_at_50%_0%,#cdf1e0_0%,transparent_75%)]" />
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
+      <div
+        className={`${FRAME} max-w-[640px] text-ink`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
+        {/* soft mint wash behind the header */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(70%_100%_at_50%_0%,#cdf1e0_0%,transparent_75%)]" />
 
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[640px] flex-col px-6 pb-28 pt-16 sm:pt-24">
+        <div className="relative flex w-full flex-1 flex-col px-6 pb-28 pt-16 sm:pt-24">
         {/* header */}
         <header className="animate-[fadeUp_0.5s_ease-out] flex flex-col items-center text-center">
           <div className="relative">
@@ -166,8 +171,9 @@ export default function CoachTemplate({ profile }: { profile: PublicProfile }) {
           </section>
         )}
 
-        <div className="flex justify-center">
-          <FindMeBadge />
+          <div className="flex justify-center">
+            <FindMeBadge />
+          </div>
         </div>
       </div>
 

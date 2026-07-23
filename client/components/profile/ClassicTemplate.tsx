@@ -4,7 +4,7 @@ import type { PublicProfile } from "@/lib/api";
 import { buttonStyle, pageBackgroundStyle, resolveTheme } from "@/lib/theme";
 import ContentBlocks from "./ContentBlocks";
 import FontLoader from "./FontLoader";
-import { Avatar, Ext, FindMeBadge, profileBits, ShareButton, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, profileBits, ShareButton, SocialRow } from "./shared";
 
 export default function ClassicTemplate({ profile }: { profile: PublicProfile }) {
   const t = resolveTheme(profile.theme);
@@ -16,10 +16,10 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
       style={{ background: t.backdrop }}
     >
       <FontLoader ids={[t.pageFontId, t.titleFontId]} />
-      {/* Floating framed card once the container is wide (desktop); full-bleed
-          otherwise — so the admin preview and mobile both render edge-to-edge. */}
+      {/* Framed card once the container is wide (desktop): rounded top, flush to
+          the bottom edge; full-bleed otherwise so the preview/mobile match. */}
       <div
-        className="relative mx-auto flex min-h-dvh w-full max-w-[620px] flex-col overflow-hidden @2xl:my-6 @2xl:min-h-[calc(100dvh-3rem)] @2xl:rounded-[2.4rem] @2xl:border @2xl:shadow-2xl"
+        className={`${FRAME} max-w-[620px]`}
         style={{
           ...pageBackgroundStyle(t),
           fontFamily: t.pageFontFamily,

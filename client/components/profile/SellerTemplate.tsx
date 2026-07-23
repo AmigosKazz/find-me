@@ -2,7 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, profileBits, SocialRow } from "./shared";
 
 function Awning() {
   return (
@@ -20,12 +20,17 @@ export default function SellerTemplate({ profile }: { profile: PublicProfile }) 
   const { name, initial, socials } = profileBits(profile);
   const d = profile.templateData ?? {};
   const products = d.products ?? [];
+  const frame = frameColors("#fff6e3", false);
 
   return (
-    <main className="min-h-dvh w-full bg-[#fff6e3] text-ink">
-      <Awning />
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
+      <div
+        className={`${FRAME} max-w-[640px] text-ink`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
+        <Awning />
 
-      <div className="mx-auto flex min-h-dvh w-full max-w-[640px] flex-col px-6 pb-16 pt-10 sm:pt-14">
+        <div className="relative flex w-full flex-1 flex-col px-6 pb-16 pt-10 sm:pt-14">
         {/* shop header */}
         <header className="animate-[fadeUp_0.5s_ease-out] flex flex-col items-center text-center">
           <Avatar
@@ -135,8 +140,9 @@ export default function SellerTemplate({ profile }: { profile: PublicProfile }) 
           </section>
         )}
 
-        <div className="flex justify-center">
-          <FindMeBadge />
+          <div className="flex justify-center">
+            <FindMeBadge />
+          </div>
         </div>
       </div>
     </main>

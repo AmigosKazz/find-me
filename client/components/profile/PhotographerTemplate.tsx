@@ -2,7 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, orderSocials, profileBits, SocialRow } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, orderSocials, profileBits, SocialRow } from "./shared";
 
 export default function PhotographerTemplate({ profile }: { profile: PublicProfile }) {
   const { name, initial, socials } = profileBits(profile);
@@ -11,10 +11,14 @@ export default function PhotographerTemplate({ profile }: { profile: PublicProfi
   const masterpieces = gallery.filter((g) => g.featured);
   const shots = gallery.filter((g) => !g.featured);
   const featured = orderSocials(socials, ["instagram", "behance", "x"]);
+  const frame = frameColors("#0f0e13", true);
 
   return (
-    <main className="min-h-dvh w-full bg-[#0f0e13] text-[#f2efe9]">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[880px] flex-col px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
+      <div
+        className={`${FRAME} max-w-[880px] px-5 pb-16 pt-16 text-[#f2efe9] sm:px-8 sm:pt-24`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
         {/* editorial header */}
         <header className="animate-[fadeUp_0.6s_ease-out] flex flex-col items-center text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-[#f2efe9]/45">

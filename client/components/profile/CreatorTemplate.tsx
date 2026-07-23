@@ -2,7 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
-import { Avatar, Ext, FindMeBadge, profileBits } from "./shared";
+import { Avatar, Ext, FindMeBadge, FRAME, frameColors, profileBits } from "./shared";
 
 const TILE_COLORS = [
   "bg-coral text-white",
@@ -17,14 +17,19 @@ export default function CreatorTemplate({ profile }: { profile: PublicProfile })
   const { name, initial, socials } = profileBits(profile);
   const d = profile.templateData ?? {};
   const stats = d.stats ?? [];
+  const frame = frameColors("#fbf7f0", false);
 
   return (
-    <main className="relative min-h-dvh w-full overflow-x-clip bg-cream text-ink">
-      {/* playful blobs */}
-      <div aria-hidden className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-rose/40 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -right-24 top-64 size-72 rounded-full bg-sun/40 blur-3xl" />
+    <main className="@container min-h-dvh w-full" style={{ background: frame.backdrop }}>
+      <div
+        className={`${FRAME} max-w-[600px] text-ink`}
+        style={{ background: frame.card, borderColor: frame.borderColor }}
+      >
+        {/* playful blobs */}
+        <div aria-hidden className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-rose/40 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 top-64 size-72 rounded-full bg-sun/40 blur-3xl" />
 
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[600px] flex-col px-6 pb-16 pt-16 sm:pt-24">
+        <div className="relative flex w-full flex-1 flex-col px-6 pb-16 pt-16 sm:pt-24">
         {/* header */}
         <header className="animate-[fadeUp_0.5s_ease-out] flex flex-col items-center text-center">
           <div className="relative">
@@ -122,8 +127,9 @@ export default function CreatorTemplate({ profile }: { profile: PublicProfile })
           </section>
         )}
 
-        <div className="flex justify-center">
-          <FindMeBadge />
+          <div className="flex justify-center">
+            <FindMeBadge />
+          </div>
         </div>
       </div>
     </main>
