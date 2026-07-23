@@ -434,6 +434,10 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
     dark,
   };
 
+  // Over an image wallpaper, muted (translucent) sub-text lets the background
+  // bleed through and tint the letters. Keep it opaque there so text renders
+  // exactly as chosen, independent of the image and its effect/tint.
+  const hasBgImage = backgroundType === "image" && Boolean(fields.backgroundImageUrl);
   const pageTextColor = pick(t.pageTextColor, p.pageTextColor);
   const titleColor = pick(t.titleColor, p.titleColor);
   const buttonStyle = pick(t.buttonStyle, p.buttonStyle);
@@ -451,7 +455,7 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
     backdrop: deriveBackdrop(backgroundColor, dark),
     pageTextColor,
     titleColor,
-    subTextColor: withAlpha(pageTextColor, 0.66),
+    subTextColor: withAlpha(pageTextColor, hasBgImage ? 1 : 0.66),
     pageFontFamily: fontStack(pageFontId),
     titleFontFamily: fontStack(titleFontId),
     pageFontId,
