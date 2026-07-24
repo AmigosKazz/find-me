@@ -38,7 +38,6 @@ export type ThemeConfig = {
 
   // footer
   hideBadge?: boolean | null;
-  footerColor?: string | null;
 };
 
 export type Preset = {
@@ -403,7 +402,6 @@ export type ResolvedTheme = {
     radius: string;
   };
   hideBadge: boolean;
-  footerColor: string | null;
 };
 
 function pick<T>(override: T | null | undefined, presetValue: T): T {
@@ -469,7 +467,6 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
       radius: CORNER_RADIUS[buttonCorner],
     },
     hideBadge: Boolean(pick(t.hideBadge, false)),
-    footerColor: pick(t.footerColor, null),
   };
 }
 

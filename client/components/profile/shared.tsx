@@ -5,7 +5,6 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import type { PublicProfile } from "@/lib/api";
 import { shade } from "@/lib/theme";
 import { NETWORKS } from "@/components/admin/socialNetworks";
-import LogoMark from "@/components/ui/LogoMark";
 
 /** Framed-card classes shared by every template: full-bleed on mobile so the
  *  preview/phone match, then a rounded-top bordered card once the container is
@@ -125,10 +124,7 @@ export function FindMeBadge({
         color ? "" : tone === "dark" ? "text-white" : "text-ink"
       } ${className}`}
     >
-      <LogoMark className="size-[1.1em]" />
-      <span>
-        Powered by <span className="font-logo text-sm font-bold">Find-me</span>
-      </span>
+      Powered by <span className="font-logo text-sm font-bold">Find-me</span>
     </Link>
   );
 }

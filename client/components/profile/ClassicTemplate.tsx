@@ -131,7 +131,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             )}
           </div>
 
-          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.footerColor} />}
+          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.subTextColor} />}
         </div>
       </div>
     </main>

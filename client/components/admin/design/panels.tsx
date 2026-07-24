@@ -590,24 +590,18 @@ export function ColorsPanel({ theme, patch }: PanelProps) {
 // ---------------- Footer ----------------
 
 export function FooterPanel({ theme, patch }: PanelProps) {
-  const p = useResolved(theme);
   return (
     <PanelShell title="Footer" hint="Control the “Powered by Find-me” credit on your page.">
-      <Field label="Hide footer credit" hint="Remove the small “Powered by Find-me” line at the bottom.">
+      <Field
+        label="Hide footer credit"
+        hint="Remove the small “Powered by Find-me” line at the bottom. Its color always follows your page text color."
+      >
         <Toggle
           checked={Boolean(theme.hideBadge)}
           onChange={(on) => patch({ hideBadge: on })}
           label="Hide footer credit"
         />
       </Field>
-      {!theme.hideBadge && (
-        <ColorField
-          label="Footer color"
-          hint="Pick the color of the “Powered by Find-me” text."
-          value={theme.footerColor ?? (p.dark ? "#ffffff" : "#23203a")}
-          onChange={(v) => patch({ footerColor: v })}
-        />
-      )}
     </PanelShell>
   );
 }
