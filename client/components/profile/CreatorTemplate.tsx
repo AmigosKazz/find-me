@@ -113,7 +113,7 @@ export default function CreatorTemplate({ profile }: { profile: PublicProfile })
                 renderLink={(link, i, children) => (
                   <Ext
                     href={link.url ?? "#"}
-                    className="animate-[fadeUp_0.5s_ease-out_both] group flex min-h-[58px] items-center justify-between rounded-full border-2 border-ink bg-white px-6 py-4 text-[15px] font-bold shadow-[4px_4px_0_0_#23203a] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#23203a] active:translate-y-0.5 active:shadow-[2px_2px_0_0_#23203a]"
+                    className="animate-[fadeUp_0.5s_ease-out_both] group flex min-h-[58px] items-center justify-between rounded-full border-2 border-ink bg-white px-6 py-2 text-[15px] font-bold shadow-[4px_4px_0_0_#23203a] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#23203a] active:translate-y-0.5 active:shadow-[2px_2px_0_0_#23203a]"
                     style={{ animationDelay: `${0.05 * (i + 1)}s` }}
                   >
                     <span className="min-w-0 flex-1 [&>span]:justify-start [&>span]:text-left">{children}</span>

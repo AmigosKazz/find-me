@@ -116,7 +116,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
               renderLink={(link, i, children) => (
                 <Ext
                   href={link.url ?? "#"}
-                  className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-4 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
+                  className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-2 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
                   style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
                 >
                   {children}

@@ -95,7 +95,21 @@ export default function DesignPage() {
     [commit, present],
   );
   const selectPreset = useCallback(
-    (id: string) => commit({ ...present, theme: { preset: id } }),
+    (id: string) => {
+      // Switching presets resets style overrides, but a user-uploaded wallpaper
+      // is a deliberate choice — keep it (and its settings) until removed explicitly.
+      const { backgroundImageUrl, backgroundType, backgroundEffect, backgroundTint, backgroundTintStrength, backgroundGrain } =
+        present.theme;
+      commit({
+        ...present,
+        theme: {
+          preset: id,
+          ...(backgroundImageUrl
+            ? { backgroundImageUrl, backgroundType, backgroundEffect, backgroundTint, backgroundTintStrength, backgroundGrain }
+            : {}),
+        },
+      });
+    },
     [commit, present],
   );
   const selectTemplate = useCallback(

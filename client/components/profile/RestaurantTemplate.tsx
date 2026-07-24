@@ -167,7 +167,7 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
               renderLink={(link, i, children) => (
                 <Ext
                   href={link.url ?? "#"}
-                  className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-3.5 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
+                  className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-2 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
                 >
                   {children}
                 </Ext>

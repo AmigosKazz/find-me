@@ -168,7 +168,7 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
                 renderLink={(link, i, children) => (
                   <Ext
                     href={link.url ?? "#"}
-                    className="group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 transition-colors duration-200 hover:bg-white/[0.06]"
+                    className="group flex min-h-[54px] items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-2 transition-colors duration-200 hover:bg-white/[0.06]"
                   >
                     <span className="flex min-w-0 flex-1 items-baseline gap-3">
                       <span className="shrink-0 text-[11px] font-bold text-white/30" style={{ fontFamily: MONO }}>
