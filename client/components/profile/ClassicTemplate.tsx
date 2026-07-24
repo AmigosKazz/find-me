@@ -44,7 +44,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             style={{
               backgroundImage: `url('${bg.image}')`,
               filter: mediaFilter,
-              inset: bg.effect === "blur" ? "-28px" : 0,
+              inset: bg.effect === "blur" ? "-12px" : 0,
             }}
           />
         )}

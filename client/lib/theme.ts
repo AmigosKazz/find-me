@@ -483,7 +483,7 @@ export function backgroundFilter(effect: BackgroundEffect): string | undefined {
     case "mono":
       return "grayscale(1)";
     case "blur":
-      return "blur(14px)";
+      return "blur(4px)";
     case "halftone":
       return "grayscale(1) contrast(1.25) brightness(1.05)";
     case "none":
