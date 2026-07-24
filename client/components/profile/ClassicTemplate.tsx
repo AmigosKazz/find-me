@@ -89,7 +89,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             </h1>
             {profile.bio && (
               <p
-                className="mt-2.5 max-w-sm text-center text-sm font-semibold leading-relaxed"
+                className="mt-2.5 max-w-md text-center text-[15px] font-semibold leading-relaxed"
                 style={{ color: t.subTextColor }}
               >
                 {profile.bio}

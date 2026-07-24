@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Modal from "./Modal";
 import { api, ApiError, type UserInfo } from "@/lib/api";
-import { fileToDataUrl } from "@/lib/avatar";
+import { dataUrlToFile, fileToDataUrl } from "@/lib/avatar";
 
 type Props = {
   open: boolean;
@@ -11,12 +11,14 @@ type Props = {
   currentAvatarUrl: string | null;
   fallbackInitial: string;
   onSaved: (user: UserInfo) => void;
+  /** Mirrors the picked-but-unsaved preview into persistent storage (or clears it). */
+  onPendingChange: (dataUrl: string | null) => void;
 };
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB (matches backend)
 
 export default function AvatarUploadModal({
-  open, onClose, currentAvatarUrl, fallbackInitial, onSaved,
+  open, onClose, currentAvatarUrl, fallbackInitial, onSaved, onPendingChange,
 }: Props) {
   const [preview, setPreview] = useState<string | null>(currentAvatarUrl);
   const [file, setFile] = useState<File | null>(null);
@@ -44,8 +46,10 @@ export default function AvatarUploadModal({
       return;
     }
     try {
-      setPreview(await fileToDataUrl(picked));
+      const dataUrl = await fileToDataUrl(picked);
+      setPreview(dataUrl);
       setFile(picked);
+      onPendingChange(dataUrl);
     } catch {
       setError("Could not read the file.");
     }
@@ -58,12 +62,16 @@ export default function AvatarUploadModal({
       let updated: UserInfo;
       if (file) {
         updated = await api.uploadAvatar(file);
+      } else if (preview && preview.startsWith("data:")) {
+        // Picked before a page refresh — the File object is gone, but the data URL survived.
+        updated = await api.uploadAvatar(await dataUrlToFile(preview));
       } else if (!preview && currentAvatarUrl) {
         updated = await api.removeAvatar();
       } else {
         onClose();
         return;
       }
+      onPendingChange(null);
       onSaved(updated);
       onClose();
     } catch (err) {
@@ -104,7 +112,7 @@ export default function AvatarUploadModal({
           {preview && (
             <button
               type="button"
-              onClick={() => { setPreview(null); setFile(null); }}
+              onClick={() => { setPreview(null); setFile(null); onPendingChange(null); }}
               className="h-11 rounded-full border border-ink/15 px-4 text-sm font-semibold text-ink-soft transition-colors hover:border-coral hover:text-coral"
             >
               Remove

@@ -50,7 +50,7 @@ export default function CreatorTemplate({ profile }: { profile: PublicProfile })
             </p>
           )}
           {profile.bio && (
-            <p className="mt-3 max-w-md text-[15px] font-semibold leading-relaxed text-ink-soft">{profile.bio}</p>
+            <p className="mt-3 max-w-lg text-base font-semibold leading-relaxed text-ink-soft">{profile.bio}</p>
           )}
         </header>
 

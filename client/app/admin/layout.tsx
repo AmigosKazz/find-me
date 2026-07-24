@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import NotificationsPanel from "@/components/admin/NotificationsPanel";
 import ProfileMenu from "@/components/admin/ProfileMenu";
 import ShareMenu from "@/components/admin/ShareMenu";
 import { AdminContext } from "./AdminContext";
 import { api, ApiError, type LinkItem, type UserInfo } from "@/lib/api";
 import { clearToken, getToken } from "@/lib/auth";
+import { readPendingAvatar, writePendingAvatar } from "@/lib/pendingAvatar";
 
 function LinksIcon() {
   return (
@@ -81,10 +82,19 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<UserInfo | null>(null);
+  const [pendingAvatarUrl, setPendingAvatarUrlState] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notifOpen, setNotifOpen] = useState(false);
   const [headerActions, setHeaderActions] = useState<ReactNode>(null);
   const [links, setLinks] = useState<LinkItem[]>([]);
+
+  const setPendingAvatarUrl = useCallback(
+    (url: string | null) => {
+      setPendingAvatarUrlState(url);
+      if (user) writePendingAvatar(user.id, url);
+    },
+    [user],
+  );
 
   useEffect(() => {
     if (!getToken()) {
@@ -94,6 +104,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     api.me()
       .then((res) => {
         setUser(res.user);
+        setPendingAvatarUrlState(readPendingAvatar(res.user.id));
         setLoading(false);
       })
       .catch((err) => {
@@ -122,13 +133,16 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!user) return null;
 
   const title = titleFromPath(pathname);
+  const effectiveAvatarUrl = pendingAvatarUrl ?? user.avatarUrl;
 
   return (
-    <AdminContext.Provider value={{ user, setUser, headerActions, setHeaderActions, links, setLinks }}>
+    <AdminContext.Provider
+      value={{ user, setUser, pendingAvatarUrl, setPendingAvatarUrl, headerActions, setHeaderActions, links, setLinks }}
+    >
       <div className="grid h-screen grid-cols-[260px_1fr] overflow-hidden bg-cream text-ink">
         <aside className="flex h-screen flex-col overflow-y-auto border-r border-ink/10 bg-white">
           <div className="flex items-center justify-between gap-2 px-3 py-4">
-            <ProfileMenu user={user} avatar={user.avatarUrl} onSignOut={onSignOut} />
+            <ProfileMenu user={user} avatar={effectiveAvatarUrl} onSignOut={onSignOut} />
             <button
               type="button"
               onClick={() => setNotifOpen(true)}

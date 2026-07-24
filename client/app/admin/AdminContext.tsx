@@ -6,6 +6,9 @@ import type { LinkItem, UserInfo } from "@/lib/api";
 export type AdminContextValue = {
   user: UserInfo;
   setUser: (u: UserInfo) => void;
+  /** Not-yet-saved avatar preview (data URL), persisted across refreshes until cancelled or saved. */
+  pendingAvatarUrl: string | null;
+  setPendingAvatarUrl: (url: string | null) => void;
   /** Page-supplied controls rendered in the top navbar (e.g. Save / undo). */
   headerActions: ReactNode;
   setHeaderActions: (node: ReactNode) => void;
