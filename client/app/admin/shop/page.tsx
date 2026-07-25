@@ -126,8 +126,10 @@ export default function ShopPage() {
     setDrag(null);
   }
 
-  function share() {
-    const url = typeof window !== "undefined" ? `${window.location.origin}/${user.username}` : "";
+  function shareCollection(id: string) {
+    const url = typeof window !== "undefined"
+      ? `${window.location.origin}/${user.username}#collection-${id}`
+      : "";
     navigator.clipboard?.writeText(url).catch(() => {});
   }
 
@@ -195,7 +197,7 @@ export default function ShopPage() {
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
-                        <button type="button" onClick={share} aria-label="Copy shop link" className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink">
+                        <button type="button" onClick={() => shareCollection(c.id)} aria-label={`Copy link to ${c.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink">
                           <ShareIcon />
                         </button>
                         <button type="button" onClick={() => persist({ collections: collections.filter((x) => x.id !== c.id) })} aria-label={`Delete ${c.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/10 hover:text-coral">

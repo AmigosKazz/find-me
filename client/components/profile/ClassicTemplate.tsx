@@ -112,6 +112,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             <ProfileTabs
               collections={profile.templateData?.collections ?? []}
               products={profile.templateData?.shopProducts ?? []}
+              username={profile.username}
               theme={{ dark: t.dark, textColor: t.pageTextColor, subColor: t.subTextColor }}
               linksSlot={
                 <div className="flex w-full flex-col gap-3.5">

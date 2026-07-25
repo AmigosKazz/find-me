@@ -124,6 +124,7 @@ export default function SellerTemplate({ profile }: { profile: PublicProfile }) 
             <ProfileTabs
               collections={d.collections ?? []}
               products={d.shopProducts ?? []}
+              username={profile.username}
               theme={{ dark: false, textColor: "#23203a", subColor: "#5f5b78" }}
               linksSlot={
                 <div className="flex flex-col gap-3.5">

@@ -21,14 +21,18 @@ function pillColors(t: ShopTheme) {
 /** Wraps a template's link content in a Links / Shop toggle when the profile has
  *  any shop collections. With no collections it renders the links untouched, so
  *  non-sellers see no change. */
+const HASH_PREFIX = "collection-";
+
 export default function ProfileTabs({
   collections,
   products = [],
+  username,
   linksSlot,
   theme,
 }: {
   collections: ShopCollection[];
   products?: ShopProduct[];
+  username: string;
   linksSlot: ReactNode;
   theme: ShopTheme;
 }) {
@@ -41,6 +45,26 @@ export default function ProfileTabs({
     .map((c) => ({ ...c, products: c.products.filter((p) => p.active !== false) }))
     .filter((c) => c.products.length > 0);
   const standalone = products.filter((p) => p.active !== false);
+
+  // Deep link: /{username}#collection-<id> opens straight into that collection.
+  useEffect(() => {
+    if (shop.length === 0) return;
+    const applyHash = () => {
+      const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (!hash.startsWith(HASH_PREFIX)) return;
+      const id = hash.slice(HASH_PREFIX.length);
+      const match = shop.find((c) => c.id === id);
+      if (match) {
+        setTab("shop");
+        setOpenCollection(match);
+      }
+    };
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    return () => window.removeEventListener("hashchange", applyHash);
+    // shop is derived each render; keying on ids keeps this stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shop.map((c) => c.id).join(",")]);
 
   if (shop.length === 0 && standalone.length === 0) return <>{linksSlot}</>;
 
@@ -97,7 +121,11 @@ export default function ProfileTabs({
       )}
 
       {openCollection && (
-        <CollectionModal collection={openCollection} onClose={() => setOpenCollection(null)} />
+        <CollectionModal
+          collection={openCollection}
+          username={username}
+          onClose={() => setOpenCollection(null)}
+        />
       )}
     </div>
   );
@@ -146,7 +174,17 @@ function CollectionCard({ collection, onOpen }: { collection: ShopCollection; on
 }
 
 /** Full-screen product grid for a single collection (like tapping a Linktree shop). */
-function CollectionModal({ collection, onClose }: { collection: ShopCollection; onClose: () => void }) {
+function CollectionModal({
+  collection,
+  username,
+  onClose,
+}: {
+  collection: ShopCollection;
+  username: string;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -157,11 +195,66 @@ function CollectionModal({ collection, onClose }: { collection: ShopCollection; 
     };
   }, [onClose]);
 
+  // Reflect the open collection in the URL so it can be copied/shared and reopened.
+  useEffect(() => {
+    const target = `#${HASH_PREFIX}${collection.id}`;
+    if (window.location.hash !== target) {
+      history.replaceState(null, "", target);
+    }
+    return () => {
+      if (window.location.hash === target) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    };
+  }, [collection.id]);
+
+  function shareUrl(): string {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    return `${origin}/${username}#${HASH_PREFIX}${collection.id}`;
+  }
+
+  async function share() {
+    const url = shareUrl();
+    const title = `${collection.name} · @${username}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        /* dismissed — fall through to copy */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard unavailable */
+    }
+  }
+
   const count = collection.products.length;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label={collection.name}>
-      <div className="sticky top-0 z-10 flex items-center justify-end bg-white/90 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-10 flex items-center justify-end gap-2 bg-white/90 px-4 py-3 backdrop-blur">
+        <button
+          type="button"
+          onClick={share}
+          aria-label={`Share the ${collection.name} collection`}
+          className="grid size-9 place-items-center rounded-full bg-ink/5 text-ink transition-colors hover:bg-ink/10"
+        >
+          {copied ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m5 12 4.5 4.5L19 7" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 15V3m0 0 4 4m-4-4L8 7" />
+              <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7" />
+            </svg>
+          )}
+        </button>
         <button
           type="button"
           onClick={onClose}
