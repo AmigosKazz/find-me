@@ -70,7 +70,8 @@ public class LinkPreviewService {
 
             String rawImage = firstNonBlank(
                     ogContent(doc, "og:image"), ogContent(doc, "og:image:url"),
-                    ogContent(doc, "twitter:image"), ogContent(doc, "twitter:image:src"));
+                    ogContent(doc, "twitter:image"), ogContent(doc, "twitter:image:src"),
+                    productImageFallback(doc));
             String image = null;
             if (rawImage != null) {
                 String absolute = toAbsolute(finalUrl, rawImage);
@@ -270,6 +271,49 @@ public class LinkPreviewService {
             return null;
         }
         return cleaned.length() > max ? cleaned.substring(0, max).trim() : cleaned;
+    }
+
+    // -------- product image fallback (pages without Open Graph tags, e.g. Amazon) --------
+
+    /**
+     * Finds the main product image on a page that exposes no {@code og:image} —
+     * notably Amazon, which ships zero Open Graph tags but renders the hero image
+     * in {@code #landingImage}. Prefers the high-res {@code data-old-hires} source,
+     * then the dynamic-image map, then the plain {@code src}. Null when nothing matches.
+     */
+    private static String productImageFallback(Document doc) {
+        Element img = doc.selectFirst("#landingImage");
+        if (img == null) {
+            img = doc.selectFirst("#imgTagWrapperId img");
+        }
+        if (img == null) {
+            img = doc.selectFirst("#main-image, img#main-image");
+        }
+        if (img == null) {
+            return null;
+        }
+        String src = firstNonBlank(
+                attrOrNull(img, "data-old-hires"),
+                firstDynamicImage(attrOrNull(img, "data-a-dynamic-image")),
+                attrOrNull(img, "src"));
+        return (src != null && src.startsWith("http")) ? src : null;
+    }
+
+    private static String attrOrNull(Element el, String attr) {
+        if (!el.hasAttr(attr)) {
+            return null;
+        }
+        String value = el.attr(attr).trim();
+        return value.isEmpty() ? null : value;
+    }
+
+    /** First https URL inside Amazon's {@code data-a-dynamic-image} JSON map. */
+    private static String firstDynamicImage(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        Matcher m = Pattern.compile("https?://[^\"\\\\\\s]+").matcher(json);
+        return m.find() ? m.group() : null;
     }
 
     // -------- price (shop links: Amazon, Shopify, generic product pages) --------
