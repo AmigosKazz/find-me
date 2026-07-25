@@ -2,6 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
+import ProfileTabs from "./ProfileTabs";
 import { Avatar, Ext, FindMeBadge, FRAME, frameColors, orderSocials, profileBits, SocialRow } from "./shared";
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace";
@@ -153,36 +154,47 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
           </section>
         )}
 
-        {/* links as an index */}
-        {profile.links.length > 0 && (
+        {/* links as an index (+ shop) */}
+        {(profile.links.length > 0 || (d.collections?.length ?? 0) > 0 || (d.shopProducts?.length ?? 0) > 0) && (
           <section className="mt-10" aria-label="Links">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/40" style={{ fontFamily: MONO }}>
-              {"// links"}
-            </h2>
-            <div className="mt-3 flex flex-col gap-3">
-              <ContentBlocks
-                links={profile.links}
-                dark
-                textColor="rgba(255,255,255,0.9)"
-                subColor="rgba(255,255,255,0.55)"
-                renderLink={(link, i, children) => (
-                  <Ext
-                    href={link.url ?? "#"}
-                    className="group flex min-h-[54px] items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-2 transition-colors duration-200 hover:bg-white/[0.06]"
-                  >
-                    <span className="flex min-w-0 flex-1 items-baseline gap-3">
-                      <span className="shrink-0 text-[11px] font-bold text-white/30" style={{ fontFamily: MONO }}>
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold [&>span]:justify-start">{children}</span>
-                    </span>
-                    <span className="shrink-0 text-sun opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>
-                      →
-                    </span>
-                  </Ext>
-                )}
-              />
-            </div>
+            <ProfileTabs
+              collections={d.collections ?? []}
+              products={d.shopProducts ?? []}
+              username={profile.username}
+              avatarUrl={profile.avatarUrl}
+              theme={{ dark: true, textColor: "rgba(255,255,255,0.9)", subColor: "rgba(255,255,255,0.55)" }}
+              linksSlot={
+                <>
+                  <h2 className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/40" style={{ fontFamily: MONO }}>
+                    {"// links"}
+                  </h2>
+                  <div className="mt-3 flex flex-col gap-3">
+                    <ContentBlocks
+                      links={profile.links}
+                      dark
+                      textColor="rgba(255,255,255,0.9)"
+                      subColor="rgba(255,255,255,0.55)"
+                      renderLink={(link, i, children) => (
+                        <Ext
+                          href={link.url ?? "#"}
+                          className="group flex min-h-[54px] items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-2 transition-colors duration-200 hover:bg-white/[0.06]"
+                        >
+                          <span className="flex min-w-0 flex-1 items-baseline gap-3">
+                            <span className="shrink-0 text-[11px] font-bold text-white/30" style={{ fontFamily: MONO }}>
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-[15px] font-semibold [&>span]:justify-start">{children}</span>
+                          </span>
+                          <span className="shrink-0 text-sun opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>
+                            →
+                          </span>
+                        </Ext>
+                      )}
+                    />
+                  </div>
+                </>
+              }
+            />
           </section>
         )}
 
