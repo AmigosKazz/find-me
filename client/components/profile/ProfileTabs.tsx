@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { ShopCollection, ShopProduct } from "@/lib/templates";
+import LogoMark from "@/components/ui/LogoMark";
 import { Ext } from "./shared";
 
 export type ShopTheme = {
@@ -27,12 +28,14 @@ export default function ProfileTabs({
   collections,
   products = [],
   username,
+  avatarUrl,
   linksSlot,
   theme,
 }: {
   collections: ShopCollection[];
   products?: ShopProduct[];
   username: string;
+  avatarUrl?: string | null;
   linksSlot: ReactNode;
   theme: ShopTheme;
 }) {
@@ -124,6 +127,7 @@ export default function ProfileTabs({
         <CollectionModal
           collection={openCollection}
           username={username}
+          avatarUrl={avatarUrl}
           onClose={() => setOpenCollection(null)}
         />
       )}
@@ -131,40 +135,66 @@ export default function ProfileTabs({
   );
 }
 
-/** A tappable collection preview: cover image, name and product count. */
+/** Fills a photo tile, letterboxed on a soft backdrop so white-background product
+ *  shots still read against neighbouring tiles. */
+function Tile({ src, className = "" }: { src?: string; className?: string }) {
+  return (
+    <div className={`overflow-hidden bg-gradient-to-br from-cream-2 to-white ${className}`}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+      ) : (
+        <span className="grid size-full place-items-center text-3xl text-ink/15" aria-hidden>◆</span>
+      )}
+    </div>
+  );
+}
+
+/** A tappable collection preview: a photo collage with the name/count on a scrim. */
 function CollectionCard({ collection, onOpen }: { collection: ShopCollection; onOpen: () => void }) {
-  const cover = collection.products.find((p) => p.image)?.image;
+  const imgs = collection.products.filter((p) => p.image).map((p) => p.image).slice(0, 4);
+  const count = collection.products.length;
+
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="group flex flex-col overflow-hidden rounded-[1.6rem] bg-white text-left shadow-card ring-1 ring-black/5 transition-transform duration-200 hover:-translate-y-1"
+      className="group relative block w-full overflow-hidden rounded-[1.6rem] shadow-card ring-1 ring-black/10 transition-transform duration-200 hover:-translate-y-1"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream-2">
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={cover}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+      {/* Collage — thin dividers separate the product shots. */}
+      <div className="aspect-[5/4] w-full bg-black/10">
+        {imgs.length <= 1 ? (
+          <Tile src={imgs[0]} className="size-full" />
+        ) : imgs.length === 2 ? (
+          <div className="grid size-full grid-cols-2 gap-px">
+            {imgs.map((src, i) => <Tile key={i} src={src} className="h-full" />)}
+          </div>
+        ) : imgs.length === 3 ? (
+          <div className="grid size-full grid-cols-2 grid-rows-2 gap-px">
+            <Tile src={imgs[0]} className="col-span-2 h-full" />
+            <Tile src={imgs[1]} className="h-full" />
+            <Tile src={imgs[2]} className="h-full" />
+          </div>
         ) : (
-          <span className="grid size-full place-items-center text-4xl text-ink/15" aria-hidden>◆</span>
+          <div className="grid size-full grid-cols-2 grid-rows-2 gap-px">
+            {imgs.map((src, i) => <Tile key={i} src={src} className="h-full" />)}
+          </div>
         )}
       </div>
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
+
+      {/* Scrim + label */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-left">
         <div className="min-w-0">
-          <p className="truncate font-title text-[15px] font-bold text-ink">{collection.name}</p>
-          <p className="text-[12px] font-semibold text-ink-soft">
-            {collection.products.length} product{collection.products.length === 1 ? "" : "s"}
+          <p className="truncate font-title text-[17px] font-bold leading-tight text-white drop-shadow-sm">
+            {collection.name}
+          </p>
+          <p className="mt-0.5 text-[12.5px] font-semibold text-white/85">
+            {count} product{count === 1 ? "" : "s"}
           </p>
         </div>
-        <span
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-ink/5 text-ink-soft transition-colors group-hover:bg-ink group-hover:text-white"
-          aria-hidden
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/25 text-white backdrop-blur-sm transition-colors group-hover:bg-white/40" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="m9 18 6-6-6-6" />
           </svg>
         </span>
@@ -177,10 +207,12 @@ function CollectionCard({ collection, onOpen }: { collection: ShopCollection; on
 function CollectionModal({
   collection,
   username,
+  avatarUrl,
   onClose,
 }: {
   collection: ShopCollection;
   username: string;
+  avatarUrl?: string | null;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -236,13 +268,29 @@ function CollectionModal({
   const count = collection.products.length;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label={collection.name}>
-      <div className="sticky top-0 z-10 flex items-center justify-end gap-2 bg-white/90 px-4 py-3 backdrop-blur">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-white/55 backdrop-blur-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-label={collection.name}
+      onClick={onClose}
+    >
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-3" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-2">
+          <span className="grid size-9 place-items-center rounded-full bg-white/80 text-coral shadow-sm ring-1 ring-black/5">
+            <LogoMark className="size-[18px]" />
+          </span>
+          {avatarUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatarUrl} alt={`@${username}`} className="size-9 rounded-full object-cover shadow-sm ring-1 ring-black/5" />
+          )}
+        </div>
+        <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={share}
           aria-label={`Share the ${collection.name} collection`}
-          className="grid size-9 place-items-center rounded-full bg-ink/5 text-ink transition-colors hover:bg-ink/10"
+          className="grid size-9 place-items-center rounded-full bg-white/80 text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-white"
         >
           {copied ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -259,15 +307,16 @@ function CollectionModal({
           type="button"
           onClick={onClose}
           aria-label="Close shop"
-          className="grid size-9 place-items-center rounded-full bg-ink/5 text-ink transition-colors hover:bg-ink/10"
+          className="grid size-9 place-items-center rounded-full bg-white/80 text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-white"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
+        </div>
       </div>
 
-      <div className="mx-auto w-full max-w-2xl px-5 pb-16">
+      <div className="mx-auto w-full max-w-2xl px-5 pb-16" onClick={(e) => e.stopPropagation()}>
         <header className="pt-2 pb-6 text-center">
           <h2 className="font-hero text-2xl font-bold text-ink">{collection.name}</h2>
           <p className="mt-1 text-sm font-semibold text-ink-soft">
