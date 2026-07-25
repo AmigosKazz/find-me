@@ -55,12 +55,40 @@ export type TemplateData = {
     url?: string;
   }[];
 
+  /* shop — Linktree-style collections of products to sell */
+  collections?: ShopCollection[];
+  /* shop — standalone linked products (not grouped into a collection) */
+  shopProducts?: ShopProduct[];
+
   /* restaurant / hospitality */
   address?: string;
   phone?: string;
   mapsUrl?: string;
   menuUrl?: string;
   hours?: { day: string; open: string }[];
+};
+
+/** A single product inside a shop collection. Sourced from a pasted link
+ *  (Amazon / Shopify / a Facebook ad …) or a locally uploaded photo. */
+export type ShopProduct = {
+  id: string;
+  name: string;
+  price?: string;
+  description?: string;
+  image?: string;
+  url?: string;
+  /** Where the product came from — "amazon", "shopify", a hostname, or "local". */
+  source?: string;
+  /** Visible on the public shop. Defaults to true when omitted. */
+  active?: boolean;
+};
+
+export type ShopCollection = {
+  id: string;
+  name: string;
+  products: ShopProduct[];
+  /** Visible on the public shop. Defaults to true when omitted. */
+  active?: boolean;
 };
 
 export type TemplateMeta = {
@@ -142,6 +170,22 @@ export const TEMPLATES: TemplateMeta[] = [
 
 export function getTemplate(id?: string | null): TemplateMeta {
   return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+}
+
+/** A short, human label for where a product link points (shown on product cards). */
+export function sourceFromUrl(raw?: string): string | null {
+  if (!raw) return null;
+  try {
+    const host = new URL(raw.startsWith("http") ? raw : `https://${raw}`).hostname.replace(/^www\./, "");
+    if (host.includes("amazon.")) return "amazon";
+    if (host.includes("shopify.") || host.endsWith("myshopify.com")) return "shopify";
+    if (host.includes("facebook.") || host === "fb.me") return "facebook";
+    if (host.includes("etsy.")) return "etsy";
+    if (host.includes("aliexpress.")) return "aliexpress";
+    return host.split(".")[0];
+  } catch {
+    return null;
+  }
 }
 
 /** Turns a YouTube / Vimeo watch URL into an embeddable player URL. */

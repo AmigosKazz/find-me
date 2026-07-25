@@ -59,6 +59,7 @@ export type LinkPreview = {
   image: string | null;
   siteName: string | null;
   subtitle: string | null;
+  price: string | null;
 };
 
 export type EventType = "view" | "click";

@@ -2,6 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
+import ProfileTabs from "./ProfileTabs";
 import { Avatar, Ext, FindMeBadge, FRAME, frameColors, profileBits, SocialRow } from "./shared";
 
 function Awning() {
@@ -117,25 +118,34 @@ export default function SellerTemplate({ profile }: { profile: PublicProfile }) 
           </section>
         )}
 
-        {/* links */}
-        {profile.links.length > 0 && (
-          <section className="mt-10 flex flex-col gap-3.5" aria-label="Links">
-            {products.length > 0 && (
-              <div className="mb-1 flex items-center gap-3">
-                <h2 className="font-title text-lg font-bold">More</h2>
-                <span aria-hidden className="h-px flex-1 bg-ink/15" />
-              </div>
-            )}
-            <ContentBlocks
-              links={profile.links}
-              renderLink={(link, i, children) => (
-                <Ext
-                  href={link.url ?? "#"}
-                  className="flex min-h-[54px] items-center justify-center rounded-2xl bg-white px-5 py-2 text-center text-[15px] font-semibold shadow-card ring-1 ring-ink/5 transition-all duration-200 hover:-translate-y-0.5 hover:ring-coral/50"
-                >
-                  {children}
-                </Ext>
-              )}
+        {/* links + shop collections */}
+        {(profile.links.length > 0 || (d.collections?.length ?? 0) > 0 || (d.shopProducts?.length ?? 0) > 0) && (
+          <section className="mt-10" aria-label="Links">
+            <ProfileTabs
+              collections={d.collections ?? []}
+              products={d.shopProducts ?? []}
+              theme={{ dark: false, textColor: "#23203a", subColor: "#5f5b78" }}
+              linksSlot={
+                <div className="flex flex-col gap-3.5">
+                  {products.length > 0 && (
+                    <div className="mb-1 flex items-center gap-3">
+                      <h2 className="font-title text-lg font-bold">More</h2>
+                      <span aria-hidden className="h-px flex-1 bg-ink/15" />
+                    </div>
+                  )}
+                  <ContentBlocks
+                    links={profile.links}
+                    renderLink={(link, i, children) => (
+                      <Ext
+                        href={link.url ?? "#"}
+                        className="flex min-h-[54px] items-center justify-center rounded-2xl bg-white px-5 py-2 text-center text-[15px] font-semibold shadow-card ring-1 ring-ink/5 transition-all duration-200 hover:-translate-y-0.5 hover:ring-coral/50"
+                      >
+                        {children}
+                      </Ext>
+                    )}
+                  />
+                </div>
+              }
             />
           </section>
         )}

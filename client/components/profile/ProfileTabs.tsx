@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import type { ShopCollection, ShopProduct } from "@/lib/templates";
+import { Ext } from "./shared";
+
+export type ShopTheme = {
+  dark: boolean;
+  textColor: string;
+  subColor: string;
+};
+
+function pillColors(t: ShopTheme) {
+  return {
+    track: t.dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.06)",
+    activeBg: t.dark ? "rgba(255,255,255,0.95)" : "#ffffff",
+    activeText: "#1a1a1a",
+  };
+}
+
+/** Wraps a template's link content in a Links / Shop toggle when the profile has
+ *  any shop collections. With no collections it renders the links untouched, so
+ *  non-sellers see no change. */
+export default function ProfileTabs({
+  collections,
+  products = [],
+  linksSlot,
+  theme,
+}: {
+  collections: ShopCollection[];
+  products?: ShopProduct[];
+  linksSlot: ReactNode;
+  theme: ShopTheme;
+}) {
+  const [tab, setTab] = useState<"links" | "shop">("links");
+  const [openCollection, setOpenCollection] = useState<ShopCollection | null>(null);
+
+  // Public view: only visible collections/products, each stripped to visible items.
+  const shop = collections
+    .filter((c) => c.active !== false)
+    .map((c) => ({ ...c, products: c.products.filter((p) => p.active !== false) }))
+    .filter((c) => c.products.length > 0);
+  const standalone = products.filter((p) => p.active !== false);
+
+  if (shop.length === 0 && standalone.length === 0) return <>{linksSlot}</>;
+
+  const pc = pillColors(theme);
+
+  return (
+    <div className="flex w-full flex-col">
+      {/* Links / Shop toggle */}
+      <div className="mb-6 flex justify-center">
+        <div
+          className="inline-flex items-center gap-1 rounded-full p-1"
+          style={{ background: pc.track }}
+          role="tablist"
+          aria-label="Profile sections"
+        >
+          {(["links", "shop"] as const).map((key) => {
+            const active = tab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(key)}
+                className="rounded-full px-6 py-2 text-sm font-bold capitalize transition-colors"
+                style={
+                  active
+                    ? { background: pc.activeBg, color: pc.activeText }
+                    : { color: theme.textColor }
+                }
+              >
+                {key}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {tab === "links" ? (
+        linksSlot
+      ) : (
+        <div className="flex flex-col gap-4">
+          {shop.map((c) => (
+            <CollectionCard key={c.id} collection={c} onOpen={() => setOpenCollection(c)} />
+          ))}
+          {standalone.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {standalone.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {openCollection && (
+        <CollectionModal collection={openCollection} onClose={() => setOpenCollection(null)} />
+      )}
+    </div>
+  );
+}
+
+/** A tappable collection preview: cover image, name and product count. */
+function CollectionCard({ collection, onOpen }: { collection: ShopCollection; onOpen: () => void }) {
+  const cover = collection.products.find((p) => p.image)?.image;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group flex flex-col overflow-hidden rounded-[1.6rem] bg-white text-left shadow-card ring-1 ring-black/5 transition-transform duration-200 hover:-translate-y-1"
+    >
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream-2">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <span className="grid size-full place-items-center text-4xl text-ink/15" aria-hidden>◆</span>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-3 px-5 py-4">
+        <div className="min-w-0">
+          <p className="truncate font-title text-[15px] font-bold text-ink">{collection.name}</p>
+          <p className="text-[12px] font-semibold text-ink-soft">
+            {collection.products.length} product{collection.products.length === 1 ? "" : "s"}
+          </p>
+        </div>
+        <span
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-ink/5 text-ink-soft transition-colors group-hover:bg-ink group-hover:text-white"
+          aria-hidden
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </span>
+      </div>
+    </button>
+  );
+}
+
+/** Full-screen product grid for a single collection (like tapping a Linktree shop). */
+function CollectionModal({ collection, onClose }: { collection: ShopCollection; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  const count = collection.products.length;
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label={collection.name}>
+      <div className="sticky top-0 z-10 flex items-center justify-end bg-white/90 px-4 py-3 backdrop-blur">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close shop"
+          className="grid size-9 place-items-center rounded-full bg-ink/5 text-ink transition-colors hover:bg-ink/10"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div className="mx-auto w-full max-w-2xl px-5 pb-16">
+        <header className="pt-2 pb-6 text-center">
+          <h2 className="font-hero text-2xl font-bold text-ink">{collection.name}</h2>
+          <p className="mt-1 text-sm font-semibold text-ink-soft">
+            {count} Product{count === 1 ? "" : "s"}
+          </p>
+        </header>
+
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {collection.products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductCard({ product: p }: { product: ShopProduct }) {
+  const card = (
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink/5 transition-transform duration-300 hover:-translate-y-1">
+      <div className="relative aspect-square overflow-hidden bg-cream-2">
+        {p.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={p.image}
+            alt={p.name}
+            loading="lazy"
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <span className="grid size-full place-items-center text-3xl text-ink/20" aria-hidden>◆</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-3">
+        {p.source && (
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-soft/70">{p.source}</p>
+        )}
+        <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-ink">{p.name}</h3>
+        {p.price && <p className="mt-1 text-[14px] font-bold text-ink">{p.price}</p>}
+      </div>
+    </article>
+  );
+
+  return p.url ? (
+    <Ext href={p.url} label={p.name} className="block h-full">
+      {card}
+    </Ext>
+  ) : (
+    <div className="h-full">{card}</div>
+  );
+}

@@ -80,7 +80,8 @@ public class LinkPreviewService {
             }
 
             String subtitle = buildSubtitle(doc, finalUrl, siteName);
-            return new LinkPreviewResponse(title, description, image, siteName, subtitle);
+            String price = extractPrice(doc, hostOf(finalUrl));
+            return new LinkPreviewResponse(title, description, image, siteName, subtitle, price);
         } catch (BlockedUrlException e) {
             log.debug("Blocked unfurl target {}: {}", url, e.getMessage());
             return LinkPreviewResponse.empty();
@@ -269,6 +270,108 @@ public class LinkPreviewService {
             return null;
         }
         return cleaned.length() > max ? cleaned.substring(0, max).trim() : cleaned;
+    }
+
+    // -------- price (shop links: Amazon, Shopify, generic product pages) --------
+
+    private static final Pattern JSONLD_PRICE =
+            Pattern.compile("\"price\"\\s*:\\s*\"?([0-9]+(?:[.,][0-9]+)?)\"?");
+    private static final Pattern JSONLD_CURRENCY =
+            Pattern.compile("\"priceCurrency\"\\s*:\\s*\"([A-Za-z]{3})\"");
+
+    /**
+     * Best-effort product price for a pasted shop link. Tries, in order: Open Graph /
+     * product price meta tags, JSON-LD {@code offers.price}, an {@code itemprop=price}
+     * element, then Amazon's {@code .a-offscreen} price span. Returns null when the page
+     * hides the price behind JavaScript or bot-blocks the fetch — the caller then keeps
+     * the price field as manual entry.
+     */
+    private static String extractPrice(Document doc, String host) {
+        String currency = firstNonBlank(
+                ogContent(doc, "product:price:currency"), ogContent(doc, "og:price:currency"));
+        String amount = firstNonBlank(
+                ogContent(doc, "product:price:amount"), ogContent(doc, "og:price:amount"),
+                ogContent(doc, "product:price"));
+        String formatted = formatPrice(amount, currency);
+        if (formatted != null) {
+            return formatted;
+        }
+
+        String jsonLd = jsonLdPrice(doc);
+        if (jsonLd != null) {
+            return jsonLd;
+        }
+
+        Element itemprop = doc.selectFirst("[itemprop=price]");
+        if (itemprop != null) {
+            String p = itemprop.hasAttr("content") ? itemprop.attr("content") : itemprop.text();
+            formatted = formatPrice(p, currency);
+            if (formatted != null) {
+                return formatted;
+            }
+        }
+
+        if (host != null && host.contains("amazon.")) {
+            Element off = doc.selectFirst("span.a-price span.a-offscreen");
+            if (off == null) {
+                off = doc.selectFirst("span.a-offscreen");
+            }
+            if (off != null) {
+                return clean(off.text(), 40);
+            }
+        }
+        return null;
+    }
+
+    private static String jsonLdPrice(Document doc) {
+        for (Element script : doc.select("script[type=application/ld+json]")) {
+            String data = script.data();
+            if (data == null || data.isBlank()) {
+                continue;
+            }
+            Matcher m = JSONLD_PRICE.matcher(data);
+            if (m.find()) {
+                Matcher c = JSONLD_CURRENCY.matcher(data);
+                String formatted = formatPrice(m.group(1), c.find() ? c.group(1) : null);
+                if (formatted != null) {
+                    return formatted;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Combines a numeric amount with its currency into a short display string ("$31.94").
+     * When the amount already carries a symbol or currency code it's returned cleaned as-is.
+     */
+    private static String formatPrice(String amount, String currency) {
+        String value = clean(amount, 40);
+        if (value == null) {
+            return null;
+        }
+        if (value.matches(".*[^0-9.,\\s].*")) {
+            return value; // already formatted (has a symbol or letters)
+        }
+        String symbol = currencySymbol(currency);
+        if (symbol != null) {
+            return symbol + value;
+        }
+        return currency != null ? currency + " " + value : value;
+    }
+
+    private static String currencySymbol(String currency) {
+        if (currency == null) {
+            return null;
+        }
+        return switch (currency.toUpperCase()) {
+            case "USD", "CAD", "AUD", "NZD" -> "$";
+            case "EUR" -> "\u20ac";
+            case "GBP" -> "\u00a3";
+            case "JPY", "CNY" -> "\u00a5";
+            case "INR" -> "\u20b9";
+            default -> null;
+        };
     }
 
     // -------- subtitle ("type · author") --------
