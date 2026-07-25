@@ -5,6 +5,7 @@ import type { PublicLink, PublicProfile, UserInfo } from "@/lib/api";
 import type { ProfileType } from "@/lib/templates";
 import type { ThemeConfig } from "@/lib/theme";
 import ProfileTemplate from "@/components/profile";
+import { ProfilePreviewContext } from "@/components/profile/PreviewContext";
 
 // Render at a real phone width, then scale into the device screen so type sizes
 // look like an actual phone instead of an oversized narrow column.
@@ -65,7 +66,9 @@ export default function PhonePreview({
             transformOrigin: "top left",
           }}
         >
-          <ProfileTemplate profile={profile} />
+          <ProfilePreviewContext.Provider value={true}>
+            <ProfileTemplate profile={profile} />
+          </ProfilePreviewContext.Provider>
         </div>
       </div>
     </div>

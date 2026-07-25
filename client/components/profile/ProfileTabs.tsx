@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { api } from "@/lib/api";
 import type { ShopCollection, ShopProduct } from "@/lib/templates";
 import LogoMark from "@/components/ui/LogoMark";
+import { useIsPreview } from "./PreviewContext";
 import { Ext } from "./shared";
 
 export type ShopTheme = {
@@ -41,6 +43,13 @@ export default function ProfileTabs({
 }) {
   const [tab, setTab] = useState<"links" | "shop">("links");
   const [openCollection, setOpenCollection] = useState<ShopCollection | null>(null);
+  const isPreview = useIsPreview();
+
+  // Fire-and-forget click beacon for outbound product taps. Skipped in the admin
+  // preview so editing never pollutes analytics.
+  function trackProductClick() {
+    if (!isPreview) api.track({ username, type: "click" });
+  }
 
   // Public view: only visible collections/products, each stripped to visible items.
   const shop = collections
@@ -50,8 +59,9 @@ export default function ProfileTabs({
   const standalone = products.filter((p) => p.active !== false);
 
   // Deep link: /{username}#collection-<id> opens straight into that collection.
+  // Inert in the preview — it must not read/write the admin page's URL hash.
   useEffect(() => {
-    if (shop.length === 0) return;
+    if (isPreview || shop.length === 0) return;
     const applyHash = () => {
       const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
       if (!hash.startsWith(HASH_PREFIX)) return;
@@ -111,12 +121,16 @@ export default function ProfileTabs({
       ) : (
         <div className="flex flex-col gap-4">
           {shop.map((c) => (
-            <CollectionCard key={c.id} collection={c} onOpen={() => setOpenCollection(c)} />
+            <CollectionCard
+              key={c.id}
+              collection={c}
+              onOpen={isPreview ? undefined : () => setOpenCollection(c)}
+            />
           ))}
           {standalone.length > 0 && (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {standalone.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} onClick={trackProductClick} />
               ))}
             </div>
           )}
@@ -128,6 +142,7 @@ export default function ProfileTabs({
           collection={openCollection}
           username={username}
           avatarUrl={avatarUrl}
+          onProductClick={trackProductClick}
           onClose={() => setOpenCollection(null)}
         />
       )}
@@ -151,7 +166,7 @@ function Tile({ src, className = "" }: { src?: string; className?: string }) {
 }
 
 /** A tappable collection preview: a photo collage with the name/count on a scrim. */
-function CollectionCard({ collection, onOpen }: { collection: ShopCollection; onOpen: () => void }) {
+function CollectionCard({ collection, onOpen }: { collection: ShopCollection; onOpen?: () => void }) {
   const imgs = collection.products.filter((p) => p.image).map((p) => p.image).slice(0, 4);
   const count = collection.products.length;
 
@@ -208,11 +223,13 @@ function CollectionModal({
   collection,
   username,
   avatarUrl,
+  onProductClick,
   onClose,
 }: {
   collection: ShopCollection;
   username: string;
   avatarUrl?: string | null;
+  onProductClick?: () => void;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -326,7 +343,7 @@ function CollectionModal({
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {collection.products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} onClick={onProductClick} />
           ))}
         </div>
       </div>
@@ -334,7 +351,7 @@ function CollectionModal({
   );
 }
 
-function ProductCard({ product: p }: { product: ShopProduct }) {
+function ProductCard({ product: p, onClick }: { product: ShopProduct; onClick?: () => void }) {
   const card = (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink/5 transition-transform duration-300 hover:-translate-y-1">
       <div className="relative aspect-square overflow-hidden bg-cream-2">
@@ -361,7 +378,7 @@ function ProductCard({ product: p }: { product: ShopProduct }) {
   );
 
   return p.url ? (
-    <Ext href={p.url} label={p.name} className="block h-full">
+    <Ext href={p.url} label={p.name} className="block h-full" onClick={onClick}>
       {card}
     </Ext>
   ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import AddToShopModal from "@/components/admin/AddToShopModal";
 import ShopCollectionModal from "@/components/admin/ShopCollectionModal";
@@ -8,6 +9,9 @@ import PhonePreview from "@/components/admin/design/PhonePreview";
 import { useAdmin } from "../AdminContext";
 import { api, toPublicLinks, type UserInfo } from "@/lib/api";
 import type { ShopCollection, ShopProduct, TemplateData } from "@/lib/templates";
+
+/** Templates that render the shop (Links / Shop toggle) on the public page. */
+const SHOP_TEMPLATES = new Set<string>(["classic", "seller"]);
 
 function newId(prefix: string): string {
   try {
@@ -142,6 +146,19 @@ export default function ShopPage() {
       {/* Left: shop editor (scrolls) */}
       <div className="flex flex-1 flex-col items-center gap-8 overflow-y-auto px-8 py-12">
         <div className="w-full max-w-xl">
+          {!SHOP_TEMPLATES.has(user.profileType) && (
+            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-sun/50 bg-sun/15 px-4 py-3">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-ink" aria-hidden>
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                <path d="M12 9v4M12 17h.01" />
+              </svg>
+              <p className="text-sm text-ink">
+                Your <span className="font-semibold">{user.profileType}</span> template doesn&apos;t show the shop on your public page yet. You can still build it here, but switch to the{" "}
+                <Link href="/admin/design" className="font-semibold text-primary underline underline-offset-2">Classic or Seller</Link>{" "}
+                template for it to appear.
+              </p>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setAddOpen(true)}
@@ -192,10 +209,8 @@ export default function ShopPage() {
                     <div className="flex items-end justify-between gap-3 px-2 pt-3">
                       <div className="min-w-0">
                         <p className="truncate font-display text-base font-bold text-ink">{c.name}</p>
-                        <div className="mt-1 flex items-center gap-2 text-xs font-semibold text-ink-soft">
+                        <div className="mt-1 text-xs font-semibold text-ink-soft">
                           <span>{c.products.length} Product{c.products.length === 1 ? "" : "s"}</span>
-                          <span className="rounded-full bg-ink/5 px-2 py-0.5">0 Clicks</span>
-                          <span className="rounded-full bg-ink/5 px-2 py-0.5">0.0% CTR</span>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
