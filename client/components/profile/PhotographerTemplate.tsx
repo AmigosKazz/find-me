@@ -2,6 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
+import ProfileTabs from "./ProfileTabs";
 import { Avatar, Ext, FindMeBadge, FRAME, frameColors, orderSocials, profileBits, SocialRow } from "./shared";
 
 export default function PhotographerTemplate({ profile }: { profile: PublicProfile }) {
@@ -104,25 +105,37 @@ export default function PhotographerTemplate({ profile }: { profile: PublicProfi
           </p>
         )}
 
-        {/* links — quiet editorial index */}
-        {profile.links.length > 0 && (
-          <section className="mx-auto mt-14 flex w-full max-w-[480px] flex-col gap-2" aria-label="Links">
-            <ContentBlocks
-              links={profile.links}
-              dark
-              textColor="#f2efe9"
-              subColor="rgba(242,239,233,0.5)"
-              renderLink={(link, i, children) => (
-                <Ext
-                  href={link.url ?? "#"}
-                  className="group flex min-h-[54px] items-center justify-between border-b border-white/12 py-2 transition-colors hover:border-white/40"
-                >
-                  <span className="min-w-0 flex-1 text-[15px] font-medium tracking-wide [&>span]:justify-start [&>span]:text-left">{children}</span>
-                  <span className="text-[#f2efe9]/40 transition-all duration-200 group-hover:translate-x-1 group-hover:text-white" aria-hidden>
-                    →
-                  </span>
-                </Ext>
-              )}
+        {/* links — quiet editorial index (+ shop) */}
+        {(profile.links.length > 0 || (d.collections?.length ?? 0) > 0 || (d.shopProducts?.length ?? 0) > 0) && (
+          <section className="mx-auto mt-14 w-full max-w-[480px]" aria-label="Links">
+            <ProfileTabs
+              collections={d.collections ?? []}
+              products={d.shopProducts ?? []}
+              username={profile.username}
+              avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
+              theme={{ dark: true, textColor: "#f2efe9", subColor: "rgba(242,239,233,0.5)" }}
+              linksSlot={
+                <div className="flex flex-col gap-2">
+                  <ContentBlocks
+                    links={profile.links}
+                    dark
+                    textColor="#f2efe9"
+                    subColor="rgba(242,239,233,0.5)"
+                    renderLink={(link, i, children) => (
+                      <Ext
+                        href={link.url ?? "#"}
+                        className="group flex min-h-[54px] items-center justify-between border-b border-white/12 py-2 transition-colors hover:border-white/40"
+                      >
+                        <span className="min-w-0 flex-1 text-[15px] font-medium tracking-wide [&>span]:justify-start [&>span]:text-left">{children}</span>
+                        <span className="text-[#f2efe9]/40 transition-all duration-200 group-hover:translate-x-1 group-hover:text-white" aria-hidden>
+                          →
+                        </span>
+                      </Ext>
+                    )}
+                  />
+                </div>
+              }
             />
           </section>
         )}

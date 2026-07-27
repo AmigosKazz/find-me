@@ -11,6 +11,7 @@ import {
 } from "@/lib/theme";
 import ContentBlocks from "./ContentBlocks";
 import FontLoader from "./FontLoader";
+import ProfileTabs from "./ProfileTabs";
 import { Avatar, Ext, FindMeBadge, FRAME, profileBits, ShareButton, SocialRow } from "./shared";
 
 export default function ClassicTemplate({ profile }: { profile: PublicProfile }) {
@@ -107,28 +108,40 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             />
           </div>
 
-          <div className="mt-9 flex w-full flex-col gap-3.5">
-            <ContentBlocks
-              links={profile.links}
-              dark={t.dark}
-              textColor={t.pageTextColor}
-              subColor={t.subTextColor}
-              renderLink={(link, i, children) => (
-                <Ext
-                  href={link.url ?? "#"}
-                  className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-2 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
-                  style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
-                >
-                  {children}
-                </Ext>
-              )}
-            />
+          <div className="mt-9 flex w-full flex-col">
+            <ProfileTabs
+              collections={profile.templateData?.collections ?? []}
+              products={profile.templateData?.shopProducts ?? []}
+              username={profile.username}
+              avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
+              theme={{ dark: t.dark, textColor: t.pageTextColor, subColor: t.subTextColor }}
+              linksSlot={
+                <div className="flex w-full flex-col gap-3.5">
+                  <ContentBlocks
+                    links={profile.links}
+                    dark={t.dark}
+                    textColor={t.pageTextColor}
+                    subColor={t.subTextColor}
+                    renderLink={(link, i, children) => (
+                      <Ext
+                        href={link.url ?? "#"}
+                        className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-2 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
+                        style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
+                      >
+                        {children}
+                      </Ext>
+                    )}
+                  />
 
-            {profile.links.length === 0 && (
-              <p className="text-center text-sm" style={{ color: t.subTextColor }}>
-                No links yet.
-              </p>
-            )}
+                  {profile.links.length === 0 && (
+                    <p className="text-center text-sm" style={{ color: t.subTextColor }}>
+                      No links yet.
+                    </p>
+                  )}
+                </div>
+              }
+            />
           </div>
 
           {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.subTextColor} />}

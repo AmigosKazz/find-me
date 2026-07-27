@@ -3,6 +3,7 @@
 import type { PublicProfile } from "@/lib/api";
 import { toEmbedUrl } from "@/lib/templates";
 import ContentBlocks from "./ContentBlocks";
+import ProfileTabs from "./ProfileTabs";
 import { Avatar, Ext, FindMeBadge, FRAME, frameColors, orderSocials, profileBits, SocialRow } from "./shared";
 
 function FilmStrip() {
@@ -119,23 +120,35 @@ export default function VideoEditorTemplate({ profile }: { profile: PublicProfil
           </section>
         )}
 
-        {/* links */}
-        {profile.links.length > 0 && (
-          <section className="mt-10 flex flex-col gap-3" aria-label="Links">
-            <ContentBlocks
-              links={profile.links}
-              dark
-              textColor="rgba(255,255,255,0.9)"
-              subColor="rgba(255,255,255,0.55)"
-              renderLink={(link, i, children) => (
-                <Ext
-                  href={link.url ?? "#"}
-                  className="group flex min-h-[54px] items-center justify-between rounded-xl border border-white/12 bg-white/[0.05] px-5 py-2 text-[15px] font-semibold transition-all duration-200 hover:border-royal hover:bg-royal/15"
-                >
-                  <span className="min-w-0 flex-1 [&>span]:justify-start [&>span]:text-left">{children}</span>
-                  <span className="text-sky opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>→</span>
-                </Ext>
-              )}
+        {/* links + shop */}
+        {(profile.links.length > 0 || (d.collections?.length ?? 0) > 0 || (d.shopProducts?.length ?? 0) > 0) && (
+          <section className="mt-10" aria-label="Links">
+            <ProfileTabs
+              collections={d.collections ?? []}
+              products={d.shopProducts ?? []}
+              username={profile.username}
+              avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
+              theme={{ dark: true, textColor: "rgba(255,255,255,0.9)", subColor: "rgba(255,255,255,0.55)" }}
+              linksSlot={
+                <div className="flex flex-col gap-3">
+                  <ContentBlocks
+                    links={profile.links}
+                    dark
+                    textColor="rgba(255,255,255,0.9)"
+                    subColor="rgba(255,255,255,0.55)"
+                    renderLink={(link, i, children) => (
+                      <Ext
+                        href={link.url ?? "#"}
+                        className="group flex min-h-[54px] items-center justify-between rounded-xl border border-white/12 bg-white/[0.05] px-5 py-2 text-[15px] font-semibold transition-all duration-200 hover:border-royal hover:bg-royal/15"
+                      >
+                        <span className="min-w-0 flex-1 [&>span]:justify-start [&>span]:text-left">{children}</span>
+                        <span className="text-sky opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>→</span>
+                      </Ext>
+                    )}
+                  />
+                </div>
+              }
             />
           </section>
         )}

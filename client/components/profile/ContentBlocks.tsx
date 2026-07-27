@@ -44,6 +44,53 @@ function MapPinIcon({ className = "" }: { className?: string }) {
   );
 }
 
+/** Matches a plain "lat,lng" address (e.g. "-21.4534614,47.0902928"). */
+function parseLatLng(value: string): { lat: number; lng: number } | null {
+  const m = value.trim().match(/^(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = parseFloat(m[1]);
+  const lng = parseFloat(m[2]);
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return { lat, lng };
+}
+
+/** Slippy-map tile index containing a given point, per the standard OSM tile scheme. */
+function tileForPoint(lat: number, lng: number, zoom: number): { x: number; y: number } {
+  const latRad = (lat * Math.PI) / 180;
+  const n = 2 ** zoom;
+  const x = Math.floor(((lng + 180) / 360) * n);
+  const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+  return { x: Math.min(Math.max(x, 0), n - 1), y: Math.min(Math.max(y, 0), n - 1) };
+}
+
+/** Map-tile thumbnail shown next to a place link: a real OpenStreetMap tile when the
+ *  address is plain coordinates, otherwise a stylized placeholder (no geocoding available). */
+function MapThumbnail({ className = "", address }: { className?: string; address: string }) {
+  const coords = parseLatLng(address);
+  if (coords) {
+    const zoom = 15;
+    const { x, y } = tileForPoint(coords.lat, coords.lng, zoom);
+    const src = `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;
+    return (
+      <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-lg bg-[#e7e4dc] ${className}`} aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="absolute inset-0 size-full object-cover" />
+        <svg viewBox="0 0 24 24" width="42%" height="42%" fill="#e0483d" className="relative drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+          <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-lg bg-[#bfe0d6] ${className}`} aria-hidden>
+      <span className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/10" />
+      <svg viewBox="0 0 24 24" width="40%" height="40%" fill="#e0483d" className="relative drop-shadow-sm">
+        <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+      </svg>
+    </span>
+  );
+}
+
 /** Platform glyph shown before a link's subtitle, or null for unrecognized URLs. */
 function platformIcon(url: string | null): ReactNode {
   if (!url) return null;
@@ -90,22 +137,23 @@ export default function ContentBlocks({
             const address = link.data?.address;
             if (!address) return null;
             return (
-              <div key={i} className={`overflow-hidden rounded-2xl p-3 ${surface}`}>
-                <p className="mb-2.5 px-1 text-sm font-semibold" style={{ color: textColor }}>
-                  {link.title}
-                </p>
-                <iframe
-                  src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
-                  title={link.title}
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="h-44 w-full rounded-xl border-0"
-                />
-                <p className="mt-2 px-1 text-xs" style={{ color: subColor }}>
-                  {address}
-                </p>
-              </div>
+              <Fragment key={i}>
+                {renderLink(
+                  link,
+                  i,
+                  <span className="flex w-full items-center gap-3">
+                    <MapThumbnail className="size-9" address={address} />
+                    <span className="flex min-w-0 flex-1 flex-col items-center justify-center leading-tight">
+                      <span className="w-full truncate text-center">{link.title}</span>
+                      <span className="mt-0.5 flex w-full items-center justify-center gap-1.5 text-xs font-normal opacity-75">
+                        <MapPinIcon className="size-3.5 shrink-0" />
+                        <span className="truncate">{address}</span>
+                      </span>
+                    </span>
+                    <span className="size-9 shrink-0" aria-hidden />
+                  </span>,
+                )}
+              </Fragment>
             );
           }
           case "booking":

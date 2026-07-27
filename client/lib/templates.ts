@@ -55,12 +55,52 @@ export type TemplateData = {
     url?: string;
   }[];
 
+  /* shop — Linktree-style collections of products to sell */
+  collections?: ShopCollection[];
+  /* shop — standalone linked products (not grouped into a collection) */
+  shopProducts?: ShopProduct[];
+  /* shop — affiliate program ids appended to matching product links */
+  affiliate?: ShopAffiliate;
+
   /* restaurant / hospitality */
   address?: string;
   phone?: string;
   mapsUrl?: string;
   menuUrl?: string;
   hours?: { day: string; open: string }[];
+};
+
+/** A single product inside a shop collection. Sourced from a pasted link
+ *  (Amazon / Shopify / a Facebook ad …) or a locally uploaded photo. */
+export type ShopProduct = {
+  id: string;
+  name: string;
+  price?: string;
+  /** Original ("was") price shown struck through when a product is on sale. */
+  compareAtPrice?: string;
+  description?: string;
+  image?: string;
+  url?: string;
+  /** Where the product came from — "amazon", "shopify", a hostname, or "local". */
+  source?: string;
+  /** Visible on the public shop. Defaults to true when omitted. */
+  active?: boolean;
+  /** Marked sold out — shown but not purchasable. */
+  soldOut?: boolean;
+};
+
+/** Per-user affiliate program identifiers, appended to matching product links. */
+export type ShopAffiliate = {
+  /** Amazon Associates tracking id, appended as ?tag= on amazon.* links. */
+  amazonTag?: string;
+};
+
+export type ShopCollection = {
+  id: string;
+  name: string;
+  products: ShopProduct[];
+  /** Visible on the public shop. Defaults to true when omitted. */
+  active?: boolean;
 };
 
 export type TemplateMeta = {
@@ -142,6 +182,39 @@ export const TEMPLATES: TemplateMeta[] = [
 
 export function getTemplate(id?: string | null): TemplateMeta {
   return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+}
+
+/** A short, human label for where a product link points (shown on product cards). */
+export function sourceFromUrl(raw?: string): string | null {
+  if (!raw) return null;
+  try {
+    const host = new URL(raw.startsWith("http") ? raw : `https://${raw}`).hostname.replace(/^www\./, "");
+    if (host.includes("amazon.")) return "amazon";
+    if (host.includes("shopify.") || host.endsWith("myshopify.com")) return "shopify";
+    if (host.includes("facebook.") || host === "fb.me") return "facebook";
+    if (host.includes("etsy.")) return "etsy";
+    if (host.includes("aliexpress.")) return "aliexpress";
+    return host.split(".")[0];
+  } catch {
+    return null;
+  }
+}
+
+/** Appends the user's affiliate id to a product link when the host supports it
+ *  (currently Amazon Associates via ?tag=). Returns the URL untouched otherwise. */
+export function applyAffiliate(url: string | undefined, affiliate?: ShopAffiliate): string | undefined {
+  const tag = affiliate?.amazonTag?.trim();
+  if (!url || !tag) return url;
+  try {
+    const u = new URL(url.startsWith("http") ? url : `https://${url}`);
+    if (u.hostname.replace(/^www\./, "").includes("amazon.")) {
+      u.searchParams.set("tag", tag);
+      return u.toString();
+    }
+    return url;
+  } catch {
+    return url;
+  }
 }
 
 /** Turns a YouTube / Vimeo watch URL into an embeddable player URL. */

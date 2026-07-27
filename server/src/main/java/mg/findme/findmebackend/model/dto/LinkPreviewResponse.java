@@ -11,9 +11,11 @@ public record LinkPreviewResponse(
         String image,
         String siteName,
         /** A short "type · author" line for the link (e.g. "Song · Temper City"), or null. */
-        String subtitle
+        String subtitle,
+        /** A display-ready product price for shop links (e.g. "$31.94"), or null. */
+        String price
 ) {
     public static LinkPreviewResponse empty() {
-        return new LinkPreviewResponse(null, null, null, null, null);
+        return new LinkPreviewResponse(null, null, null, null, null, null);
     }
 }

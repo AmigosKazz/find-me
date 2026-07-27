@@ -2,6 +2,7 @@
 
 import type { PublicProfile } from "@/lib/api";
 import ContentBlocks from "./ContentBlocks";
+import ProfileTabs from "./ProfileTabs";
 import { Avatar, Ext, FindMeBadge, FRAME, frameColors, profileBits, SocialRow } from "./shared";
 
 export default function RestaurantTemplate({ profile }: { profile: PublicProfile }) {
@@ -159,19 +160,31 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
           </section>
         )}
 
-        {/* links + socials */}
-        {profile.links.length > 0 && (
-          <section className="mt-9 flex flex-col gap-3.5" aria-label="Links">
-            <ContentBlocks
-              links={profile.links}
-              renderLink={(link, i, children) => (
-                <Ext
-                  href={link.url ?? "#"}
-                  className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-2 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
-                >
-                  {children}
-                </Ext>
-              )}
+        {/* links + shop */}
+        {(profile.links.length > 0 || (d.collections?.length ?? 0) > 0 || (d.shopProducts?.length ?? 0) > 0) && (
+          <section className="mt-9" aria-label="Links">
+            <ProfileTabs
+              collections={d.collections ?? []}
+              products={d.shopProducts ?? []}
+              username={profile.username}
+              avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
+              theme={{ dark: false, textColor: "#23203a", subColor: "#5f5b78" }}
+              linksSlot={
+                <div className="flex flex-col gap-3.5">
+                  <ContentBlocks
+                    links={profile.links}
+                    renderLink={(link, i, children) => (
+                      <Ext
+                        href={link.url ?? "#"}
+                        className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-2 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
+                      >
+                        {children}
+                      </Ext>
+                    )}
+                  />
+                </div>
+              }
             />
           </section>
         )}

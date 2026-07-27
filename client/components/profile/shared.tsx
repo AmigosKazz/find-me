@@ -193,12 +193,14 @@ export function Ext({
   style,
   children,
   label,
+  onClick,
 }: {
   href: string;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
   label?: string;
+  onClick?: () => void;
 }) {
   return (
     <a
@@ -208,6 +210,7 @@ export function Ext({
       aria-label={label}
       className={className}
       style={style}
+      onClick={onClick}
     >
       {children}
     </a>
