@@ -114,6 +114,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
               products={profile.templateData?.shopProducts ?? []}
               username={profile.username}
               avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
               theme={{ dark: t.dark, textColor: t.pageTextColor, subColor: t.subTextColor }}
               linksSlot={
                 <div className="flex w-full flex-col gap-3.5">

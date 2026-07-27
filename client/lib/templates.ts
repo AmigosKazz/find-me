@@ -59,6 +59,8 @@ export type TemplateData = {
   collections?: ShopCollection[];
   /* shop — standalone linked products (not grouped into a collection) */
   shopProducts?: ShopProduct[];
+  /* shop — affiliate program ids appended to matching product links */
+  affiliate?: ShopAffiliate;
 
   /* restaurant / hospitality */
   address?: string;
@@ -74,6 +76,8 @@ export type ShopProduct = {
   id: string;
   name: string;
   price?: string;
+  /** Original ("was") price shown struck through when a product is on sale. */
+  compareAtPrice?: string;
   description?: string;
   image?: string;
   url?: string;
@@ -81,6 +85,14 @@ export type ShopProduct = {
   source?: string;
   /** Visible on the public shop. Defaults to true when omitted. */
   active?: boolean;
+  /** Marked sold out — shown but not purchasable. */
+  soldOut?: boolean;
+};
+
+/** Per-user affiliate program identifiers, appended to matching product links. */
+export type ShopAffiliate = {
+  /** Amazon Associates tracking id, appended as ?tag= on amazon.* links. */
+  amazonTag?: string;
 };
 
 export type ShopCollection = {
@@ -185,6 +197,23 @@ export function sourceFromUrl(raw?: string): string | null {
     return host.split(".")[0];
   } catch {
     return null;
+  }
+}
+
+/** Appends the user's affiliate id to a product link when the host supports it
+ *  (currently Amazon Associates via ?tag=). Returns the URL untouched otherwise. */
+export function applyAffiliate(url: string | undefined, affiliate?: ShopAffiliate): string | undefined {
+  const tag = affiliate?.amazonTag?.trim();
+  if (!url || !tag) return url;
+  try {
+    const u = new URL(url.startsWith("http") ? url : `https://${url}`);
+    if (u.hostname.replace(/^www\./, "").includes("amazon.")) {
+      u.searchParams.set("tag", tag);
+      return u.toString();
+    }
+    return url;
+  } catch {
+    return url;
   }
 }
 

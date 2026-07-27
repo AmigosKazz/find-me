@@ -72,10 +72,13 @@ export default function ShopPage() {
   const collections = td.collections ?? [];
   const shopProducts = td.shopProducts ?? [];
 
+  const affiliate = td.affiliate ?? {};
+
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<ShopCollection | null>(null);
   const [editingProduct, setEditingProduct] = useState<ShopProduct | null>(null);
   const [drag, setDrag] = useState<{ kind: "collection" | "product"; index: number } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<{ kind: "collection" | "product"; id: string; name: string } | null>(null);
 
   function persist(patch: Partial<TemplateData>) {
     const optimistic: UserInfo = {
@@ -130,9 +133,24 @@ export default function ShopPage() {
 
   function shareCollection(id: string) {
     const url = typeof window !== "undefined"
-      ? `${window.location.origin}/${user.username}#collection-${id}`
+      ? `${window.location.origin}/${user.username}/shop/${id}`
       : "";
     navigator.clipboard?.writeText(url).catch(() => {});
+  }
+
+  function runDelete() {
+    if (!confirmDelete) return;
+    if (confirmDelete.kind === "collection") {
+      persist({ collections: collections.filter((x) => x.id !== confirmDelete.id) });
+    } else {
+      persist({ shopProducts: shopProducts.filter((x) => x.id !== confirmDelete.id) });
+    }
+    setConfirmDelete(null);
+  }
+
+  function setAmazonTag(value: string) {
+    const tag = value.trim();
+    persist({ affiliate: { ...affiliate, amazonTag: tag || undefined } });
   }
 
   const isEmpty = collections.length === 0 && shopProducts.length === 0;
@@ -200,7 +218,7 @@ export default function ShopPage() {
                         <button type="button" onClick={() => shareCollection(c.id)} aria-label={`Copy link to ${c.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink">
                           <ShareIcon />
                         </button>
-                        <button type="button" onClick={() => persist({ collections: collections.filter((x) => x.id !== c.id) })} aria-label={`Delete ${c.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/10 hover:text-coral">
+                        <button type="button" onClick={() => setConfirmDelete({ kind: "collection", id: c.id, name: c.name })} aria-label={`Delete ${c.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/10 hover:text-coral">
                           <TrashIcon />
                         </button>
                         <Toggle
@@ -249,7 +267,7 @@ export default function ShopPage() {
                       </span>
                     </button>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <button type="button" onClick={() => persist({ shopProducts: shopProducts.filter((x) => x.id !== p.id) })} aria-label={`Delete ${p.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/10 hover:text-coral">
+                      <button type="button" onClick={() => setConfirmDelete({ kind: "product", id: p.id, name: p.name })} aria-label={`Delete ${p.name}`} className="grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:bg-coral/10 hover:text-coral">
                         <TrashIcon />
                       </button>
                       <Toggle
@@ -270,6 +288,27 @@ export default function ShopPage() {
               <p className="mt-1 max-w-sm text-sm text-ink-soft">
                 Tap Add to create a collection or drop in a single linked product.
               </p>
+            </div>
+          )}
+
+          {/* Affiliate settings */}
+          {!isEmpty && (
+            <div className="mt-8 rounded-3xl bg-white p-5 shadow-card ring-1 ring-ink/5">
+              <p className="font-display text-sm font-bold text-ink">Amazon Associates</p>
+              <p className="mt-1 text-xs text-ink-soft">
+                Add your tracking id — it&apos;s appended to every Amazon link so you earn commission.
+              </p>
+              <div className="mt-3 rounded-2xl bg-ink/5 px-4 py-3">
+                <label htmlFor="amazon-tag" className="block text-[11px] font-semibold text-ink-soft">Associates tag</label>
+                <input
+                  id="amazon-tag"
+                  type="text"
+                  defaultValue={affiliate.amazonTag ?? ""}
+                  onBlur={(e) => setAmazonTag(e.target.value)}
+                  placeholder="yourtag-20"
+                  className="w-full bg-transparent text-sm font-semibold text-ink outline-none"
+                />
+              </div>
             </div>
           )}
         </div>
@@ -309,6 +348,41 @@ export default function ShopPage() {
         onClose={() => setEditingProduct(null)}
         onSaved={saveProduct}
       />
+
+      {confirmDelete && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm delete"
+          onClick={() => setConfirmDelete(null)}
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-pop" onClick={(e) => e.stopPropagation()}>
+            <p className="font-display text-lg font-bold text-ink">
+              Delete {confirmDelete.kind === "collection" ? "collection" : "product"}?
+            </p>
+            <p className="mt-1.5 text-sm text-ink-soft">
+              &ldquo;{confirmDelete.name}&rdquo; will be removed from your shop. This can&apos;t be undone.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="h-11 flex-1 rounded-full bg-ink/5 text-sm font-semibold text-ink transition-colors hover:bg-ink/10"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={runDelete}
+                className="h-11 flex-1 rounded-full bg-coral text-sm font-semibold text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

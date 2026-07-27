@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
-import type { ShopCollection, ShopProduct } from "@/lib/templates";
+import { applyAffiliate, type ShopAffiliate, type ShopCollection, type ShopProduct } from "@/lib/templates";
 import LogoMark from "@/components/ui/LogoMark";
 import { useIsPreview } from "./PreviewContext";
 import { Ext } from "./shared";
@@ -31,6 +31,7 @@ export default function ProfileTabs({
   products = [],
   username,
   avatarUrl,
+  affiliate,
   linksSlot,
   theme,
 }: {
@@ -38,11 +39,13 @@ export default function ProfileTabs({
   products?: ShopProduct[];
   username: string;
   avatarUrl?: string | null;
+  affiliate?: ShopAffiliate;
   linksSlot: ReactNode;
   theme: ShopTheme;
 }) {
   const [tab, setTab] = useState<"links" | "shop">("links");
   const [openCollection, setOpenCollection] = useState<ShopCollection | null>(null);
+  const [query, setQuery] = useState("");
   const isPreview = useIsPreview();
 
   // Fire-and-forget click beacon for outbound product taps. Skipped in the admin
@@ -119,22 +122,64 @@ export default function ProfileTabs({
       {tab === "links" ? (
         linksSlot
       ) : (
-        <div className="flex flex-col gap-4">
-          {shop.map((c) => (
-            <CollectionCard
-              key={c.id}
-              collection={c}
-              onOpen={isPreview ? undefined : () => setOpenCollection(c)}
-            />
-          ))}
-          {standalone.length > 0 && (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {standalone.map((p) => (
-                <ProductCard key={p.id} product={p} onClick={trackProductClick} />
+        (() => {
+          const q = query.trim().toLowerCase();
+          const filteredShop = q
+            ? shop.filter(
+                (c) =>
+                  c.name.toLowerCase().includes(q) ||
+                  c.products.some((p) => p.name.toLowerCase().includes(q)),
+              )
+            : shop;
+          const filteredStandalone = q
+            ? standalone.filter((p) => p.name.toLowerCase().includes(q))
+            : standalone;
+          const showSearch = shop.length + standalone.length >= 3;
+          const noResults = q.length > 0 && filteredShop.length === 0 && filteredStandalone.length === 0;
+          return (
+            <div className="flex flex-col gap-4">
+              {showSearch && (
+                <div
+                  className="flex items-center gap-2.5 rounded-full px-4 py-3"
+                  style={{ background: pc.track }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={theme.textColor} strokeWidth="2" className="shrink-0 opacity-70" aria-hidden>
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" strokeLinecap="round" />
+                  </svg>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search products"
+                    aria-label="Search the shop"
+                    className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none placeholder:opacity-60"
+                    style={{ color: theme.textColor }}
+                  />
+                </div>
+              )}
+              {filteredShop.map((c) => (
+                <CollectionCard
+                  key={c.id}
+                  collection={c}
+                  onOpen={isPreview ? undefined : () => setOpenCollection(c)}
+                />
               ))}
+              {filteredStandalone.length > 0 && (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {filteredStandalone.map((p) => (
+                    <ProductCard key={p.id} product={p} affiliate={affiliate} onClick={trackProductClick} />
+                  ))}
+                </div>
+              )}
+              {noResults && (
+                <p className="py-8 text-center text-sm font-semibold" style={{ color: theme.subColor }}>
+                  No products match &ldquo;{query}&rdquo;.
+                </p>
+              )}
             </div>
-          )}
-        </div>
+          );
+        })()
       )}
 
       {openCollection && (
@@ -142,6 +187,7 @@ export default function ProfileTabs({
           collection={openCollection}
           username={username}
           avatarUrl={avatarUrl}
+          affiliate={affiliate}
           onProductClick={trackProductClick}
           onClose={() => setOpenCollection(null)}
         />
@@ -223,12 +269,14 @@ function CollectionModal({
   collection,
   username,
   avatarUrl,
+  affiliate,
   onProductClick,
   onClose,
 }: {
   collection: ShopCollection;
   username: string;
   avatarUrl?: string | null;
+  affiliate?: ShopAffiliate;
   onProductClick?: () => void;
   onClose: () => void;
 }) {
@@ -259,7 +307,8 @@ function CollectionModal({
 
   function shareUrl(): string {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    return `${origin}/${username}#${HASH_PREFIX}${collection.id}`;
+    // Canonical, server-rendered route → rich link previews when shared.
+    return `${origin}/${username}/shop/${collection.id}`;
   }
 
   async function share() {
@@ -343,7 +392,7 @@ function CollectionModal({
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {collection.products.map((p) => (
-            <ProductCard key={p.id} product={p} onClick={onProductClick} />
+            <ProductCard key={p.id} product={p} affiliate={affiliate} onClick={onProductClick} />
           ))}
         </div>
       </div>
@@ -351,7 +400,17 @@ function CollectionModal({
   );
 }
 
-function ProductCard({ product: p, onClick }: { product: ShopProduct; onClick?: () => void }) {
+function ProductCard({
+  product: p,
+  affiliate,
+  onClick,
+}: {
+  product: ShopProduct;
+  affiliate?: ShopAffiliate;
+  onClick?: () => void;
+}) {
+  const onSale = Boolean(p.compareAtPrice && p.price && p.compareAtPrice !== p.price);
+  const href = p.soldOut ? undefined : applyAffiliate(p.url, affiliate);
   const card = (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-ink/5 transition-transform duration-300 hover:-translate-y-1">
       <div className="relative aspect-square overflow-hidden bg-cream-2">
@@ -361,24 +420,38 @@ function ProductCard({ product: p, onClick }: { product: ShopProduct; onClick?: 
             src={p.image}
             alt={p.name}
             loading="lazy"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`size-full object-cover transition-transform duration-500 group-hover:scale-105 ${p.soldOut ? "opacity-60 grayscale" : ""}`}
           />
         ) : (
           <span className="grid size-full place-items-center text-3xl text-ink/20" aria-hidden>◆</span>
         )}
+        {p.soldOut ? (
+          <span className="absolute left-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold text-cream shadow-sm">
+            Sold out
+          </span>
+        ) : onSale ? (
+          <span className="absolute left-2 top-2 rounded-full bg-coral px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+            Sale
+          </span>
+        ) : null}
       </div>
       <div className="flex flex-1 flex-col p-3">
         {p.source && (
           <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-soft/70">{p.source}</p>
         )}
         <h3 className="line-clamp-2 text-[13.5px] font-bold leading-snug text-ink">{p.name}</h3>
-        {p.price && <p className="mt-1 text-[14px] font-bold text-ink">{p.price}</p>}
+        {p.price && (
+          <p className="mt-1 flex items-baseline gap-1.5">
+            <span className={`text-[14px] font-bold ${onSale ? "text-coral" : "text-ink"}`}>{p.price}</span>
+            {onSale && <span className="text-[12px] font-semibold text-ink-soft line-through">{p.compareAtPrice}</span>}
+          </p>
+        )}
       </div>
     </article>
   );
 
-  return p.url ? (
-    <Ext href={p.url} label={p.name} className="block h-full" onClick={onClick}>
+  return href ? (
+    <Ext href={href} label={p.name} className="block h-full" onClick={onClick}>
       {card}
     </Ext>
   ) : (

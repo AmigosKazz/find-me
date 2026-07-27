@@ -43,11 +43,14 @@ export default function AddProductModal({ open, onClose, editProduct, onSaved }:
   const isEdit = Boolean(editProduct);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [compareAtPrice, setCompareAtPrice] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
   const [image, setImage] = useState<string | null>(null);
+  const [soldOut, setSoldOut] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [fetchingPreview, setFetchingPreview] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -65,15 +68,19 @@ export default function AddProductModal({ open, onClose, editProduct, onSaved }:
       if (editProduct) {
         setName(editProduct.name);
         setPrice(editProduct.price ?? "");
+        setCompareAtPrice(editProduct.compareAtPrice ?? "");
         setDescription(editProduct.description ?? "");
         setUrl(editProduct.url ?? "");
         setImage(editProduct.image ?? null);
+        setSoldOut(Boolean(editProduct.soldOut));
       } else {
         setName("");
         setPrice("");
+        setCompareAtPrice("");
         setDescription("");
         setUrl("");
         setImage(null);
+        setSoldOut(false);
       }
     }
   }
@@ -133,6 +140,26 @@ export default function AddProductModal({ open, onClose, editProduct, onSaved }:
     }
   }
 
+  // Explicit "re-fetch from the link" — overwrites price/image/name so a stale
+  // (e.g. Amazon) price can be refreshed on demand.
+  async function refreshFromLink() {
+    const raw = url.trim();
+    if (!looksLikeUrl(raw) || refreshing) return;
+    setRefreshing(true);
+    setError(null);
+    try {
+      const meta = await api.links.unfurl(raw);
+      if (meta.price) setPrice(meta.price);
+      if (meta.image) setImage(meta.image);
+      if (meta.title && !name.trim()) setName(meta.title);
+      if (!meta.price && !meta.image) setError("Couldn't read this page — the price may be hidden or blocked.");
+    } catch {
+      setError("Refresh failed — try again in a moment.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   const canSave = name.trim().length > 0 && !uploading && !saving;
 
   function onSubmit(e: React.FormEvent) {
@@ -143,9 +170,11 @@ export default function AddProductModal({ open, onClose, editProduct, onSaved }:
       id: editProduct?.id ?? newId(),
       name: name.trim(),
       ...(price.trim() ? { price: price.trim() } : {}),
+      ...(compareAtPrice.trim() ? { compareAtPrice: compareAtPrice.trim() } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),
       ...(trimmedUrl ? { url: trimmedUrl } : {}),
       ...(image ? { image } : {}),
+      ...(soldOut ? { soldOut: true } : {}),
       source: trimmedUrl ? sourceFromUrl(trimmedUrl) ?? undefined : image ? "local" : undefined,
     };
     setSaving(true);
@@ -182,18 +211,35 @@ export default function AddProductModal({ open, onClose, editProduct, onSaved }:
 
         <form onSubmit={onSubmit} className="flex flex-col gap-4 p-6">
           {/* Paste a product link — Amazon / Shopify / a Facebook ad … */}
-          <div className="rounded-2xl bg-ink/5 px-4 py-3">
-            <label htmlFor="product-url" className="block text-[11px] font-semibold text-ink-soft">
-              Product link — optional
-            </label>
-            <input
-              id="product-url"
-              type="text"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="Paste an Amazon, Shopify or ad link"
-              className="w-full bg-transparent text-sm font-medium text-ink outline-none"
-            />
+          <div className="flex items-center gap-2 rounded-2xl bg-ink/5 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="product-url" className="block text-[11px] font-semibold text-ink-soft">
+                Product link — optional
+              </label>
+              <input
+                id="product-url"
+                type="text"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="Paste an Amazon, Shopify or ad link"
+                className="w-full bg-transparent text-sm font-medium text-ink outline-none"
+              />
+            </div>
+            {looksLikeUrl(url) && (
+              <button
+                type="button"
+                onClick={refreshFromLink}
+                disabled={refreshing}
+                title="Refresh price & image from the link"
+                aria-label="Refresh price and image from the link"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm ring-1 ring-ink/10 transition-colors hover:bg-ink/5 disabled:opacity-50"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={refreshing ? "animate-spin" : ""} aria-hidden>
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+              </button>
+            )}
           </div>
 
           {/* Image: uploaded thumbnail (from a link) or a local photo. */}
@@ -254,18 +300,45 @@ export default function AddProductModal({ open, onClose, editProduct, onSaved }:
             />
           </div>
 
-          <div className="rounded-2xl bg-ink/5 px-4 py-3">
-            <label htmlFor="product-price" className="block text-[11px] font-semibold text-ink-soft">Price — optional</label>
-            <input
-              id="product-price"
-              type="text"
-              maxLength={40}
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="$31.94"
-              className="w-full bg-transparent text-sm font-semibold text-ink outline-none"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-ink/5 px-4 py-3">
+              <label htmlFor="product-price" className="block text-[11px] font-semibold text-ink-soft">Price — optional</label>
+              <input
+                id="product-price"
+                type="text"
+                maxLength={40}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="$31.94"
+                className="w-full bg-transparent text-sm font-semibold text-ink outline-none"
+              />
+            </div>
+            <div className="rounded-2xl bg-ink/5 px-4 py-3">
+              <label htmlFor="product-compare" className="block text-[11px] font-semibold text-ink-soft">Was — optional</label>
+              <input
+                id="product-compare"
+                type="text"
+                maxLength={40}
+                value={compareAtPrice}
+                onChange={(e) => setCompareAtPrice(e.target.value)}
+                placeholder="$49.99"
+                className="w-full bg-transparent text-sm font-semibold text-ink outline-none"
+              />
+            </div>
           </div>
+
+          <label className="flex items-center justify-between gap-3 rounded-2xl bg-ink/5 px-4 py-3">
+            <span>
+              <span className="block text-sm font-semibold text-ink">Sold out</span>
+              <span className="block text-[11px] text-ink-soft">Show the product but mark it unavailable</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={soldOut}
+              onChange={(e) => setSoldOut(e.target.checked)}
+              className="size-5 accent-primary"
+            />
+          </label>
 
           <div className="rounded-2xl bg-ink/5 px-4 py-3">
             <label htmlFor="product-desc" className="block text-[11px] font-semibold text-ink-soft">Description — optional</label>

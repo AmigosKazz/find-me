@@ -163,6 +163,7 @@ export default function CoachTemplate({ profile }: { profile: PublicProfile }) {
               products={d.shopProducts ?? []}
               username={profile.username}
               avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
               theme={{ dark: false, textColor: "#23203a", subColor: "#5f5b78" }}
               linksSlot={
                 <div className="flex flex-col gap-3.5">

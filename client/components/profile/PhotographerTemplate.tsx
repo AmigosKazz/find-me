@@ -113,6 +113,7 @@ export default function PhotographerTemplate({ profile }: { profile: PublicProfi
               products={d.shopProducts ?? []}
               username={profile.username}
               avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
               theme={{ dark: true, textColor: "#f2efe9", subColor: "rgba(242,239,233,0.5)" }}
               linksSlot={
                 <div className="flex flex-col gap-2">

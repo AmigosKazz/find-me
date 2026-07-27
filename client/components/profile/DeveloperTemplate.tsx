@@ -162,6 +162,7 @@ export default function DeveloperTemplate({ profile }: { profile: PublicProfile 
               products={d.shopProducts ?? []}
               username={profile.username}
               avatarUrl={profile.avatarUrl}
+              affiliate={profile.templateData?.affiliate}
               theme={{ dark: true, textColor: "rgba(255,255,255,0.9)", subColor: "rgba(255,255,255,0.55)" }}
               linksSlot={
                 <>
