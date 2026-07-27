@@ -21,8 +21,8 @@ function PlusIcon() {
 }
 
 export default function LinksPage() {
-  const { user, setUser, links, setLinks } = useAdmin();
-  const avatar = user.avatarUrl;
+  const { user, setUser, pendingAvatarUrl, setPendingAvatarUrl, links, setLinks } = useAdmin();
+  const avatar = pendingAvatarUrl ?? user.avatarUrl;
   const [bioOpen, setBioOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
   const socialLinks = user.socials ?? {};
@@ -166,7 +166,7 @@ export default function LinksPage() {
       <div className="hidden shrink-0 border-l border-ink/10 bg-cream-2/40 lg:flex lg:w-[460px]">
         <div className="flex h-full w-full items-center justify-center px-6 py-8">
           <PhonePreview
-            user={user}
+            user={pendingAvatarUrl ? { ...user, avatarUrl: pendingAvatarUrl } : user}
             theme={user.theme}
             profileType={user.profileType}
             links={previewLinks}
@@ -194,6 +194,7 @@ export default function LinksPage() {
         currentAvatarUrl={avatar}
         fallbackInitial={initial}
         onSaved={setUser}
+        onPendingChange={setPendingAvatarUrl}
       />
 
       <SocialIconModal

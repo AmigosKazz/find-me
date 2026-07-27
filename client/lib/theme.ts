@@ -38,7 +38,6 @@ export type ThemeConfig = {
 
   // footer
   hideBadge?: boolean | null;
-  footerColor?: string | null;
 };
 
 export type Preset = {
@@ -403,7 +402,6 @@ export type ResolvedTheme = {
     radius: string;
   };
   hideBadge: boolean;
-  footerColor: string | null;
 };
 
 function pick<T>(override: T | null | undefined, presetValue: T): T {
@@ -469,7 +467,6 @@ export function resolveTheme(theme?: ThemeConfig | null): ResolvedTheme {
       radius: CORNER_RADIUS[buttonCorner],
     },
     hideBadge: Boolean(pick(t.hideBadge, false)),
-    footerColor: pick(t.footerColor, null),
   };
 }
 
@@ -483,7 +480,7 @@ export function backgroundFilter(effect: BackgroundEffect): string | undefined {
     case "mono":
       return "grayscale(1)";
     case "blur":
-      return "blur(14px)";
+      return "blur(4px)";
     case "halftone":
       return "grayscale(1) contrast(1.25) brightness(1.05)";
     case "none":

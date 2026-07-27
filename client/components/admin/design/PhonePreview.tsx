@@ -55,9 +55,9 @@ export default function PhonePreview({
       <div className="relative bg-ink/90">
         <div className="absolute left-1/2 top-1.5 h-1 w-16 -translate-x-1/2 rounded-full bg-white/30" />
       </div>
-      <div style={{ height: SCREEN_H, overflow: "hidden" }}>
+      <div className="rounded-b-[2.1rem]" style={{ height: SCREEN_H, overflow: "hidden" }}>
         <div
-          className="overflow-y-auto [&_main>div]:!flex-1 [&_main>div]:!min-h-0 [&_main>div]:!overflow-visible [&_main]:!flex [&_main]:!flex-col [&_main]:!min-h-full"
+          className="overflow-x-hidden overflow-y-auto [&_main>div]:!flex-1 [&_main>div]:!min-h-0 [&_main>div]:!overflow-visible [&_main]:!flex [&_main]:!flex-col [&_main]:!min-h-full"
           style={{
             width: VIRTUAL_W,
             height: SCREEN_H / SCALE,

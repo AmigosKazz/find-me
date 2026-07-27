@@ -44,7 +44,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             style={{
               backgroundImage: `url('${bg.image}')`,
               filter: mediaFilter,
-              inset: bg.effect === "blur" ? "-28px" : 0,
+              inset: bg.effect === "blur" ? "-12px" : 0,
             }}
           />
         )}
@@ -89,7 +89,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             </h1>
             {profile.bio && (
               <p
-                className="mt-2.5 max-w-sm text-center text-sm font-semibold leading-relaxed"
+                className="mt-2.5 max-w-md text-center text-[15px] font-semibold leading-relaxed"
                 style={{ color: t.subTextColor }}
               >
                 {profile.bio}
@@ -116,7 +116,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
               renderLink={(link, i, children) => (
                 <Ext
                   href={link.url ?? "#"}
-                  className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-4 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
+                  className="flex min-h-[56px] animate-[fadeUp_0.5s_ease-out_both] items-center justify-center px-5 py-2 text-center text-[15px] font-semibold transition-transform duration-200 hover:scale-[1.02]"
                   style={{ ...buttonStyle(t), animationDelay: `${0.06 * (i + 1)}s` }}
                 >
                   {children}
@@ -131,7 +131,7 @@ export default function ClassicTemplate({ profile }: { profile: PublicProfile })
             )}
           </div>
 
-          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.footerColor} />}
+          {!t.hideBadge && <FindMeBadge tone={t.dark ? "dark" : "light"} color={t.subTextColor} />}
         </div>
       </div>
     </main>

@@ -63,7 +63,7 @@ function cap(s: string) {
 }
 
 export default function DesignPage() {
-  const { user, setUser, setHeaderActions, links } = useAdmin();
+  const { user, setUser, pendingAvatarUrl, setHeaderActions, links } = useAdmin();
   const previewLinks = useMemo(() => toPublicLinks(links), [links]);
 
   const initial: Snapshot = {
@@ -95,7 +95,21 @@ export default function DesignPage() {
     [commit, present],
   );
   const selectPreset = useCallback(
-    (id: string) => commit({ ...present, theme: { preset: id } }),
+    (id: string) => {
+      // Switching presets resets style overrides, but a user-uploaded wallpaper
+      // is a deliberate choice — keep it (and its settings) until removed explicitly.
+      const { backgroundImageUrl, backgroundType, backgroundEffect, backgroundTint, backgroundTintStrength, backgroundGrain } =
+        present.theme;
+      commit({
+        ...present,
+        theme: {
+          preset: id,
+          ...(backgroundImageUrl
+            ? { backgroundImageUrl, backgroundType, backgroundEffect, backgroundTint, backgroundTintStrength, backgroundGrain }
+            : {}),
+        },
+      });
+    },
     [commit, present],
   );
   const selectTemplate = useCallback(
@@ -241,7 +255,12 @@ export default function DesignPage() {
       {/* Right: live preview — stays pinned while the left scrolls */}
       <div className="hidden shrink-0 border-l border-ink/10 bg-cream-2/40 lg:flex lg:w-[460px]">
         <div className="flex h-full w-full items-center justify-center px-6 py-8">
-          <PhonePreview user={user} theme={theme} profileType={profileType} links={previewLinks} />
+          <PhonePreview
+            user={pendingAvatarUrl ? { ...user, avatarUrl: pendingAvatarUrl } : user}
+            theme={theme}
+            profileType={profileType}
+            links={previewLinks}
+          />
         </div>
       </div>
     </div>

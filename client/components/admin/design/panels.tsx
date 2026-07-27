@@ -155,7 +155,7 @@ export function WallpaperPanel({ theme, patch }: PanelProps) {
 
       {type === "image" && (
         <>
-          <FieldBlock
+          <Field
             label="Background image"
             hint="Upload an image from your device — no link needed."
           >
@@ -164,7 +164,10 @@ export function WallpaperPanel({ theme, patch }: PanelProps) {
               onUploaded={(url) => patch({ backgroundImageUrl: url })}
               onClear={() => patch({ backgroundImageUrl: null })}
             />
-          </FieldBlock>
+          </Field>
+          <p className="-mt-2 text-[11px] text-ink-soft">
+            JPEG, PNG or WebP · up to 5 MB. Stored on Cloudflare R2.
+          </p>
 
           {theme.backgroundImageUrl && (
             <>
@@ -244,47 +247,80 @@ function ImageUpload({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="hidden"
-        onChange={(e) => onPick(e.target.files?.[0])}
-      />
+    <div className="flex flex-col items-end gap-2">
+      <div className="relative">
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => onPick(e.target.files?.[0])}
+        />
 
-      {imageUrl && (
-        <div className="relative overflow-hidden rounded-xl border border-ink/10 bg-cream-2/40">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl} alt="Wallpaper" className="h-32 w-full object-cover" />
-        </div>
-      )}
-
-      <div className="flex gap-2">
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="h-10 flex-1 rounded-full bg-ink text-sm font-semibold text-cream transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
+          aria-label={imageUrl ? "Replace background image" : "Upload background image"}
+          className="block size-20 overflow-hidden rounded-2xl border border-ink/10 bg-cream-2/60 shadow-card transition-opacity disabled:opacity-50"
         >
-          {busy ? "Uploading…" : imageUrl ? "Replace image" : "Upload image"}
+          {imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl} alt="Wallpaper" className="size-full object-cover object-center" />
+          ) : (
+            <span className="grid size-full place-items-center text-ink-soft">
+              <UploadIcon />
+            </span>
+          )}
         </button>
+
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-1.5 -right-1.5 grid size-7 place-items-center rounded-full bg-white shadow-card ring-1 ring-ink/10"
+        >
+          <PencilIcon />
+        </span>
+
         {imageUrl && (
           <button
             type="button"
             onClick={onClear}
-            className="h-10 rounded-full border border-ink/15 px-4 text-sm font-semibold text-ink-soft transition-colors hover:border-coral hover:text-coral"
+            aria-label="Remove background image"
+            className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-ink text-white shadow-card transition-transform hover:scale-110"
           >
-            Remove
+            <CloseIcon />
           </button>
         )}
       </div>
 
       {error && <p role="alert" className="text-xs font-semibold text-coral">{error}</p>}
-      <p className="text-[11px] text-ink-soft">
-        JPEG, PNG or WebP · up to 5 MB. Stored on Cloudflare R2.
-      </p>
     </div>
+  );
+}
+
+function UploadIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
+      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
   );
 }
 
@@ -554,24 +590,18 @@ export function ColorsPanel({ theme, patch }: PanelProps) {
 // ---------------- Footer ----------------
 
 export function FooterPanel({ theme, patch }: PanelProps) {
-  const p = useResolved(theme);
   return (
     <PanelShell title="Footer" hint="Control the “Powered by Find-me” credit on your page.">
-      <Field label="Hide footer credit" hint="Remove the small “Powered by Find-me” line at the bottom.">
+      <Field
+        label="Hide footer credit"
+        hint="Remove the small “Powered by Find-me” line at the bottom. Its color always follows your page text color."
+      >
         <Toggle
           checked={Boolean(theme.hideBadge)}
           onChange={(on) => patch({ hideBadge: on })}
           label="Hide footer credit"
         />
       </Field>
-      {!theme.hideBadge && (
-        <ColorField
-          label="Footer color"
-          hint="Pick the color of the “Powered by Find-me” text."
-          value={theme.footerColor ?? (p.dark ? "#ffffff" : "#23203a")}
-          onChange={(v) => patch({ footerColor: v })}
-        />
-      )}
     </PanelShell>
   );
 }

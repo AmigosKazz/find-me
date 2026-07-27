@@ -20,9 +20,10 @@ export type UserInfo = {
 
 export type BlockType = "link" | "gallery" | "booking" | "map";
 
-/** Type-specific payload: thumbnail (link), images (gallery), address (map). */
+/** Type-specific payload: thumbnail/subtitle (link), images (gallery), address (map). */
 export type BlockData = {
   thumbnail?: string;
+  subtitle?: string;
   images?: string[];
   address?: string;
 };
@@ -50,6 +51,14 @@ export type PublicProfile = {
 export type AuthResponse = {
   token: string | null;
   user: UserInfo;
+};
+
+export type LinkPreview = {
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  siteName: string | null;
+  subtitle: string | null;
 };
 
 export type EventType = "view" | "click";
@@ -247,6 +256,9 @@ export const api = {
       form.append("file", file);
       return request<{ url: string }>("/links/uploads", { method: "POST", body: form });
     },
+    /** Fetch Open Graph metadata for a pasted URL. Fields are null when unavailable. */
+    unfurl: (url: string) =>
+      request<LinkPreview>(`/links/unfurl?url=${encodeURIComponent(url)}`),
   },
 
   insights: {

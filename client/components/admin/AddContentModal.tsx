@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type BlockType, type LinkItem } from "@/lib/api";
-import { LINK_TYPES, type LinkType } from "./linkTypes";
+import { ADD_CATEGORIES, ADD_ITEMS, type AddCategory, type AddItem } from "./linkTypes";
 
 type Props = {
   open: boolean;
@@ -27,32 +27,6 @@ function titleFromUrl(url: string): string {
   }
 }
 
-function GalleryIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <circle cx="9" cy="9" r="2" />
-      <path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20" />
-    </svg>
-  );
-}
-function CalendarIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <path d="M16 2v4M8 2v4M3 10h18" />
-      <path d="m9 16 2 2 4-4" />
-    </svg>
-  );
-}
-function MapPinIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
-}
 function PlusIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -67,12 +41,13 @@ function XIcon() {
     </svg>
   );
 }
-
-const BLOCK_CARDS: { type: BlockType; label: string; desc: string; iconBg: string; icon: React.ReactNode }[] = [
-  { type: "gallery", label: "Gallery", desc: "A swipeable photo collection", iconBg: "bg-coral", icon: <GalleryIcon /> },
-  { type: "booking", label: "Booking", desc: "Let people book a time with you", iconBg: "bg-primary", icon: <CalendarIcon /> },
-  { type: "map", label: "Map", desc: "Pin a place with Google Maps", iconBg: "bg-mint", icon: <MapPinIcon /> },
-];
+function ChevronRight() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ink-soft/50" aria-hidden>
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
 
 const FORM_TITLES: Record<BlockType, string> = {
   link: "Add link",
@@ -84,18 +59,22 @@ const FORM_TITLES: Record<BlockType, string> = {
 export default function AddContentModal({ open, onClose, editLink, onSaved }: Props) {
   const isEdit = Boolean(editLink);
   const [view, setView] = useState<"browse" | BlockType>("browse");
+  const [category, setCategory] = useState<AddCategory | "all">("suggested");
   const [paste, setPaste] = useState("");
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [placeholder, setPlaceholder] = useState("https://your-site.com");
   const [thumbnail, setThumbnail] = useState<string | null>(null);
+  const [subtitle, setSubtitle] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
   const [uploadingCount, setUploadingCount] = useState(0);
   const [address, setAddress] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [fetchingPreview, setFetchingPreview] = useState(false);
   const thumbInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const previewReq = useRef(0);
 
   // Reset the form whenever the modal (re)opens — done during render per
   // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
@@ -112,13 +91,16 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
         setTitle(editLink.title);
         setUrl(editLink.url ?? "");
         setThumbnail(editLink.data?.thumbnail ?? null);
+        setSubtitle(editLink.data?.subtitle ?? null);
         setImages(editLink.data?.images ?? []);
         setAddress(editLink.data?.address ?? "");
       } else {
         setView("browse");
+        setCategory("suggested");
         setTitle("");
         setUrl("");
         setThumbnail(null);
+        setSubtitle(null);
         setImages([]);
         setAddress("");
       }
@@ -136,15 +118,37 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  // Auto-fetch Open Graph metadata for a pasted link (debounced). Only fills
+  // empty/auto-derived fields so it never clobbers what the user typed, and
+  // stays silent on failure — the manual thumbnail upload remains the fallback.
+  useEffect(() => {
+    if (!open || isEdit || view !== "link") return;
+    const raw = url.trim();
+    if (!looksLikeUrl(raw)) return;
+    const reqId = ++previewReq.current;
+    const timer = setTimeout(async () => {
+      setFetchingPreview(true);
+      try {
+        const meta = await api.links.unfurl(raw);
+        if (previewReq.current !== reqId) return;
+        const img = meta.image;
+        if (img) setThumbnail((cur) => cur ?? img);
+        const fetchedTitle = meta.title;
+        if (fetchedTitle) {
+          setTitle((cur) => (cur.trim() === "" || cur === titleFromUrl(raw) ? fetchedTitle : cur));
+        }
+        const fetchedSubtitle = meta.subtitle;
+        if (fetchedSubtitle) setSubtitle((cur) => cur ?? fetchedSubtitle);
+      } catch {
+        /* fallback: keep manual entry */
+      } finally {
+        if (previewReq.current === reqId) setFetchingPreview(false);
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [open, isEdit, view, url]);
 
-  function pickLinkType(type: LinkType) {
-    setTitle(type.label === "Website" ? "" : type.label);
-    setUrl(type.urlPrefix ?? "");
-    setPlaceholder(type.placeholder);
-    setError(null);
-    setView("link");
-  }
+  if (!open) return null;
 
   function pickBlock(type: BlockType) {
     setError(null);
@@ -152,6 +156,18 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
     if (type === "booking") { setTitle("Book a time with me"); setPlaceholder("https://calendly.com/yourname/30min"); }
     if (type === "map") setTitle("Find me here");
     setView(type);
+  }
+
+  function pickItem(item: AddItem) {
+    setError(null);
+    if (item.kind === "block" && item.block) {
+      pickBlock(item.block);
+      return;
+    }
+    setTitle(item.id === "website" ? "" : item.label);
+    setUrl(item.urlPrefix ?? "");
+    setPlaceholder(item.placeholder ?? "https://your-site.com");
+    setView("link");
   }
 
   function onPasteSubmit(e: React.FormEvent) {
@@ -232,7 +248,9 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
     const payload = {
       title: title.trim(),
       ...(type === "link" || type === "booking" ? { url: url.trim() } : {}),
-      ...(type === "link" ? { data: thumbnail ? { thumbnail } : {} } : {}),
+      ...(type === "link"
+        ? { data: { ...(thumbnail ? { thumbnail } : {}), ...(subtitle ? { subtitle } : {}) } }
+        : {}),
       ...(type === "gallery" ? { data: { images } } : {}),
       ...(type === "map" ? { data: { address: address.trim() } } : {}),
     };
@@ -255,6 +273,19 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
       ? "Add"
       : FORM_TITLES[view];
 
+  const searchQuery = paste.trim().toLowerCase();
+  const searching = searchQuery.length > 0 && !looksLikeUrl(paste);
+  const visibleItems = searching
+    ? ADD_ITEMS.filter(
+        (it) => it.label.toLowerCase().includes(searchQuery) || it.desc.toLowerCase().includes(searchQuery),
+      )
+    : category === "all"
+      ? ADD_ITEMS
+      : category === "suggested"
+        ? ADD_ITEMS.filter((it) => it.suggested)
+        : ADD_ITEMS.filter((it) => it.category === category);
+  const listLabel = searching ? "Results" : ADD_CATEGORIES.find((c) => c.id === category)?.label ?? "Suggested";
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:p-6"
@@ -264,7 +295,7 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
       aria-label={headerTitle}
     >
       <div
-        className="my-auto w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-pop"
+        className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-pop"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -297,74 +328,83 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
         </div>
 
         {view === "browse" ? (
-          <div className="p-6">
-            <form onSubmit={onPasteSubmit}>
-              <div className="flex items-center gap-3 rounded-full border border-ink/10 bg-ink/[0.03] px-5 py-3.5 transition-colors focus-within:border-ink focus-within:bg-white">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-ink-soft" aria-hidden>
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" strokeLinecap="round" />
-                </svg>
-                <input
-                  type="text"
-                  autoFocus
-                  value={paste}
-                  onChange={(e) => setPaste(e.target.value)}
-                  placeholder="Paste a link"
-                  className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none placeholder:text-ink-soft/60"
-                />
-                {looksLikeUrl(paste) && (
+          <div className="flex h-[62vh] max-h-[560px]">
+            {/* Category sidebar */}
+            <aside className="w-[150px] shrink-0 space-y-0.5 overflow-y-auto border-r border-ink/8 p-2.5">
+              {ADD_CATEGORIES.map((c) => {
+                const active = !searching && category === c.id;
+                return (
                   <button
-                    type="submit"
-                    className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-cream transition-transform hover:scale-[1.03]"
+                    key={c.id}
+                    type="button"
+                    onClick={() => { setCategory(c.id); setPaste(""); }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm font-semibold transition-colors ${
+                      active ? "bg-ink/[0.06] text-ink" : "text-ink-soft hover:bg-ink/[0.03] hover:text-ink"
+                    }`}
                   >
-                    Next
+                    <span className="grid size-[18px] place-items-center">{c.icon}</span>
+                    <span className="truncate">{c.label}</span>
                   </button>
-                )}
+                );
+              })}
+            </aside>
+
+            {/* Search + filtered list */}
+            <div className="flex min-w-0 flex-1 flex-col">
+              <form onSubmit={onPasteSubmit} className="p-4 pb-3">
+                <div className="flex items-center gap-3 rounded-full border border-ink/10 bg-ink/[0.03] px-4 py-3 transition-colors focus-within:border-ink focus-within:bg-white">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-ink-soft" aria-hidden>
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" strokeLinecap="round" />
+                  </svg>
+                  <input
+                    type="text"
+                    autoFocus
+                    value={paste}
+                    onChange={(e) => setPaste(e.target.value)}
+                    placeholder="Paste or search a link"
+                    className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none placeholder:text-ink-soft/60"
+                  />
+                  {looksLikeUrl(paste) && (
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-cream transition-transform hover:scale-[1.03]"
+                    >
+                      Next
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+                <p className="mb-1 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
+                  {listLabel}
+                </p>
+                <div className="space-y-0.5">
+                  {visibleItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => pickItem(item)}
+                      className="flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left transition-colors hover:bg-ink/[0.04]"
+                    >
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${item.iconBg} ${item.iconColor}`}>
+                        {item.icon}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold text-ink">{item.label}</span>
+                        <span className="block truncate text-xs text-ink-soft">{item.desc}</span>
+                      </span>
+                      <ChevronRight />
+                    </button>
+                  ))}
+                  {visibleItems.length === 0 && (
+                    <p className="px-2 py-10 text-center text-sm text-ink-soft">
+                      No matches. Try pasting the full link instead.
+                    </p>
+                  )}
+                </div>
               </div>
-            </form>
-
-            <p className="mb-3 mt-6 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
-              Content blocks
-            </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {BLOCK_CARDS.map((block) => (
-                <button
-                  key={block.type}
-                  type="button"
-                  onClick={() => pickBlock(block.type)}
-                  className="group flex items-center gap-3 rounded-2xl border border-ink/8 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-card sm:flex-col sm:items-start"
-                >
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-full text-white ${block.iconBg}`}>
-                    {block.icon}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold text-ink">{block.label}</span>
-                    <span className="block text-xs text-ink-soft">{block.desc}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <p className="mb-3 mt-6 px-1 text-[11px] font-bold uppercase tracking-wider text-ink-soft/60">
-              Quick add
-            </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {LINK_TYPES.map((linkType) => (
-                <button
-                  key={linkType.id}
-                  type="button"
-                  onClick={() => pickLinkType(linkType)}
-                  className="group flex items-center gap-3 rounded-2xl border border-ink/8 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-card"
-                >
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-full ${linkType.iconBg} ${linkType.iconColor}`}>
-                    {linkType.icon}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold text-ink">{linkType.label}</span>
-                    <span className="block truncate text-xs text-ink-soft">{linkType.desc}</span>
-                  </span>
-                </button>
-              ))}
             </div>
           </div>
         ) : (
@@ -406,17 +446,29 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
             )}
 
             {view === "map" && (
-              <div className="rounded-2xl bg-ink/5 px-4 py-3">
-                <label htmlFor="content-address" className="block text-[11px] font-semibold text-ink-soft">Address or place</label>
-                <input
-                  id="content-address"
-                  type="text"
-                  maxLength={500}
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Antananarivo, Madagascar"
-                  className="w-full bg-transparent text-sm font-medium text-ink outline-none"
-                />
+              <div>
+                <div className="rounded-2xl bg-ink/5 px-4 py-3">
+                  <label htmlFor="content-address" className="block text-[11px] font-semibold text-ink-soft">Address or place</label>
+                  <input
+                    id="content-address"
+                    type="text"
+                    maxLength={500}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Antananarivo, Madagascar"
+                    className="w-full bg-transparent text-sm font-medium text-ink outline-none"
+                  />
+                </div>
+                {address.toLowerCase().includes("maps.app.goo.gl") ? (
+                  <p className="mt-2 px-1 text-[11px] leading-relaxed text-coral">
+                    Short Google Maps links can&apos;t be embedded. Open the link, then copy the full
+                    map URL from the address bar — or just type the address.
+                  </p>
+                ) : (
+                  <p className="mt-2 px-1 text-[11px] leading-relaxed text-ink-soft">
+                    Type an address or place name, or paste a full Google Maps URL.
+                  </p>
+                )}
               </div>
             )}
 
@@ -449,12 +501,14 @@ export default function AddContentModal({ open, onClose, editLink, onSaved }: Pr
                     className="grid size-14 place-items-center rounded-xl border border-dashed border-ink/20 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
                     aria-label="Add thumbnail"
                   >
-                    {uploadingCount > 0 ? <Spinner /> : <PlusIcon />}
+                    {uploadingCount > 0 || fetchingPreview ? <Spinner /> : <PlusIcon />}
                   </button>
                 )}
                 <div>
                   <p className="text-xs font-semibold text-ink">Thumbnail</p>
-                  <p className="text-[11px] text-ink-soft">Optional · shown next to your link</p>
+                  <p className="text-[11px] text-ink-soft">
+                    {fetchingPreview ? "Finding a preview…" : "Optional · shown next to your link"}
+                  </p>
                 </div>
               </div>
             )}

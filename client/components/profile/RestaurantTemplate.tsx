@@ -42,7 +42,7 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
             <p className="mt-2 text-sm font-semibold italic text-ink-soft">{d.tagline}</p>
           )}
           {profile.bio && (
-            <p className="mt-3 max-w-md text-[15px] font-semibold leading-relaxed text-ink-soft">{profile.bio}</p>
+            <p className="mt-3 max-w-lg text-base font-semibold leading-relaxed text-ink-soft">{profile.bio}</p>
           )}
         </header>
 
@@ -167,7 +167,7 @@ export default function RestaurantTemplate({ profile }: { profile: PublicProfile
               renderLink={(link, i, children) => (
                 <Ext
                   href={link.url ?? "#"}
-                  className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-3.5 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
+                  className="flex min-h-[54px] items-center justify-center rounded-full bg-white px-5 py-2 text-center text-[15px] font-semibold shadow-card ring-1 ring-wine/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-wine/40"
                 >
                   {children}
                 </Ext>
